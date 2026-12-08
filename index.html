@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Absensi Latihan — BARABAS DRUM CORPS</title>
   <link id="dynamicManifest" rel="manifest" href="manifest.json" />
-  <link id="dynamicAppIcon" rel="icon" type="image/png" href="./logo.png" />
-  <link id="dynamicAppleIcon" rel="apple-touch-icon" href="./logo.png" />
+  <link id="dynamicAppIcon" rel="icon" type="image/png" href="./logo.png?v=2" />
+  <link id="dynamicAppleIcon" rel="apple-touch-icon" href="./logo.png?v=2" />
 
   <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -62,6 +62,53 @@
       background-image:
         radial-gradient(circle at 15% 10%, rgba(220, 38, 38, 0.14), transparent 35%),
         radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.10), transparent 35%);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    /* Penyesuaian Light Mode agar kontras dan nyaman dibaca di bawah terik matahari */
+    html:not(.dark) body {
+      background-color: #F1F5F9;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(220, 38, 38, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.08), transparent 35%);
+      color: #0F172A;
+    }
+    html:not(.dark) header,
+    html:not(.dark) nav {
+      background-color: rgba(255, 255, 255, 0.94);
+      border-color: #E2E8F0;
+    }
+    html:not(.dark) .bg-navy-900\/90,
+    html:not(.dark) .bg-navy-900\/70 {
+      background-color: rgba(255, 255, 255, 0.96);
+      border-color: #E2E8F0;
+    }
+    html:not(.dark) .bg-navy-900 {
+      background-color: #FFFFFF;
+    }
+    html:not(.dark) .bg-slate-800\/90,
+    html:not(.dark) .bg-slate-800\/80,
+    html:not(.dark) .bg-slate-800\/70,
+    html:not(.dark) .bg-slate-800\/50,
+    html:not(.dark) .bg-slate-800 {
+      background-color: #F8FAFC;
+      border-color: #CBD5E1;
+      color: #0F172A;
+    }
+    html:not(.dark) .text-white {
+      color: #0F172A;
+    }
+    html:not(.dark) .text-slate-100,
+    html:not(.dark) .text-slate-200,
+    html:not(.dark) .text-slate-300 {
+      color: #1E293B;
+    }
+    html:not(.dark) .text-slate-400 {
+      color: #475569;
+    }
+    html:not(.dark) .border-slate-800,
+    html:not(.dark) .border-slate-800\/80,
+    html:not(.dark) .border-slate-700 {
+      border-color: #E2E8F0;
     }
     @keyframes pulse-ring {
       0% { transform: scale(0.85); opacity: 0.9; }
@@ -97,7 +144,13 @@
         <!-- Emblem Barabas Drum Corps -->
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-crimson-600 to-amber-500 p-[2px] shadow-lg shadow-crimson-600/20 shrink-0">
           <div class="w-full h-full bg-navy-900 rounded-[10px] overflow-hidden flex items-center justify-center">
-            <img src="./logo.png" alt="Logo Barabas" class="w-full h-full object-cover" />
+            <img id="headerLogoImg" src="./logo.png?v=2" alt="Logo Barabas"
+              onerror="this.style.display='none'; document.getElementById('headerLogoFallback').classList.remove('hidden');"
+              class="w-full h-full object-cover" />
+            <svg id="headerLogoFallback" class="hidden w-6 h-6 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="8" />
+              <path stroke-linecap="round" d="M8 12h8M12 8v8" />
+            </svg>
           </div>
         </div>
         <div>
@@ -109,11 +162,25 @@
         </div>
       </div>
 
-      <!-- Live Clock & Target Tab Badge -->
-      <div class="text-right shrink-0">
-        <div id="liveClock" class="font-mono text-xs sm:text-sm font-bold text-amber-400">00:00:00</div>
-        <div id="activeSheetBadge" class="text-[10px] font-mono text-slate-400 bg-slate-800/90 px-2 py-0.5 rounded-md border border-slate-700/70 mt-0.5">
-          Tab: <span class="text-emerald-400 font-semibold" id="headerTargetSection">Brass</span>
+      <!-- Tombol Dark/Light Mode, Live Clock & Target Tab Badge -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="themeToggleBtn" onclick="toggleThemeMode()" title="Ganti Dark / Light Mode"
+          class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-amber-400 border border-slate-700/80 transition shrink-0">
+          <!-- Ikon Matahari (tampil saat Dark Mode aktif) -->
+          <svg id="themeSunIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- Ikon Bulan (tampil saat Light Mode aktif) -->
+          <svg id="themeMoonIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+
+        <div class="text-right shrink-0">
+          <div id="liveClock" class="font-mono text-xs sm:text-sm font-bold text-amber-400">00:00:00</div>
+          <div id="activeSheetBadge" class="text-[10px] font-mono text-slate-400 bg-slate-800/90 px-2 py-0.5 rounded-md border border-slate-700/70 mt-0.5">
+            Tab: <span class="text-emerald-400 font-semibold" id="headerTargetSection">Brass</span>
+          </div>
         </div>
       </div>
     </div>
@@ -572,13 +639,15 @@
     let deferredInstallPrompt = null;
 
     function setupAndroidPWA() {
-      // Gunakan file gambar ./logo.png di folder proyek untuk ikon PWA & Android
-      const customIconUrl = './logo.png';
+      // Gunakan file gambar ./logo.png di folder proyek dengan versi agar tidak tertahan cache browser
+      const customIconUrl = './logo.png?v=2';
 
       const iconEl = document.getElementById('dynamicAppIcon');
       const appleEl = document.getElementById('dynamicAppleIcon');
+      const headerImgEl = document.getElementById('headerLogoImg');
       if (iconEl) iconEl.href = customIconUrl;
       if (appleEl) appleEl.href = customIconUrl;
+      if (headerImgEl && !headerImgEl.src.includes('?v=2')) headerImgEl.src = customIconUrl;
 
       // Buat Web App Manifest dinamis agar Android mengenalinya sebagai aplikasi standalone
       const manifestObj = {
@@ -654,8 +723,47 @@
     // ==================== KONFIGURASI & DATA SECTION ====================
     const STORAGE_KEYS = {
       CONFIG: 'barabas_absensi_config_v3',
-      LOGS: 'barabas_absensi_logs_v3'
+      LOGS: 'barabas_absensi_logs_v3',
+      THEME: 'barabas_absensi_theme_v1'
     };
+
+    // ==================== DARK MODE & LIGHT MODE ====================
+    function applyThemeMode(mode) {
+      const htmlEl = document.documentElement;
+      const sunIcon = document.getElementById('themeSunIcon');
+      const moonIcon = document.getElementById('themeMoonIcon');
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+      const isLight = mode === 'light';
+      if (isLight) {
+        htmlEl.classList.remove('dark');
+        sunIcon?.classList.add('hidden');
+        moonIcon?.classList.remove('hidden');
+        if (themeMeta) themeMeta.setAttribute('content', '#F1F5F9');
+      } else {
+        htmlEl.classList.add('dark');
+        sunIcon?.classList.remove('hidden');
+        moonIcon?.classList.add('hidden');
+        if (themeMeta) themeMeta.setAttribute('content', '#0F172A');
+      }
+    }
+
+    function initThemeMode() {
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        applyThemeMode(savedTheme);
+      } else {
+        applyThemeMode('dark');
+      }
+    }
+
+    function toggleThemeMode() {
+      const currentlyLight = !document.documentElement.classList.contains('dark');
+      const nextMode = currentlyLight ? 'dark' : 'light';
+      localStorage.setItem(STORAGE_KEYS.THEME, nextMode);
+      applyThemeMode(nextMode);
+      showToast(nextMode === 'light' ? 'Light Mode aktif' : 'Dark Mode aktif', 'info');
+    }
 
     // Daftar 4 section & instrumen (termasuk Bass Drum 1 s.d. Bass Drum 5)
     const SECTION_INSTRUMENTS = {
@@ -1857,6 +1965,7 @@ function doGet(e) {
 
     // ==================== INISIALISASI APLIKASI ====================
     window.onload = function () {
+      initThemeMode();
       setupAndroidPWA();
 
       const inputTanggal = document.getElementById('inputTanggal');

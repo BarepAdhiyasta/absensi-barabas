@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Absensi Latihan — BARABAS DRUM CORPS</title>
   <link id="dynamicManifest" rel="manifest" href="manifest.json" />
-  <link id="dynamicAppIcon" rel="icon" type="image/svg+xml" />
-  <link id="dynamicAppleIcon" rel="apple-touch-icon" />
+  <link id="dynamicAppIcon" rel="icon" type="image/png" href="./logo.png" />
+  <link id="dynamicAppleIcon" rel="apple-touch-icon" href="./logo.png" />
 
   <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -96,13 +96,8 @@
       <div class="flex items-center gap-3">
         <!-- Emblem Barabas Drum Corps -->
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-crimson-600 to-amber-500 p-[2px] shadow-lg shadow-crimson-600/20 shrink-0">
-          <div class="w-full h-full bg-navy-900 rounded-[10px] flex items-center justify-center">
-            <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <ellipse cx="12" cy="7" rx="8" ry="3.5" />
-              <path d="M4 7v10c0 1.93 3.58 3.5 8 3.5s8-1.57 8-3.5V7" />
-              <path d="M7.5 10.2l4.5 9.8 4.5-9.8" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M3 4l6 4M21 4l-6 4" stroke-linecap="round" />
-            </svg>
+          <div class="w-full h-full bg-navy-900 rounded-[10px] overflow-hidden flex items-center justify-center">
+            <img src="./logo.png" alt="Logo Barabas" class="w-full h-full object-cover" />
           </div>
         </div>
         <div>
@@ -577,14 +572,13 @@
     let deferredInstallPrompt = null;
 
     function setupAndroidPWA() {
-      // Buat ikon aplikasi SVG 512x512 dengan emblem Barabas Drum Corps
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#DC2626"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#0F172A"/><rect x="24" y="24" width="464" height="464" rx="96" fill="none" stroke="url(#g)" stroke-width="20"/><g transform="translate(96,96) scale(13.33)" fill="none" stroke="#FBBF24" stroke-width="2.2"><ellipse cx="12" cy="7" rx="8" ry="3.5"/><path d="M4 7v10c0 1.93 3.58 3.5 8 3.5s8-1.57 8-3.5V7"/><path d="M7.5 10.2l4.5 9.8 4.5-9.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 4l6 4M21 4l-6 4" stroke-linecap="round"/></g></svg>`;
-      const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+      // Gunakan file gambar ./logo.png di folder proyek untuk ikon PWA & Android
+      const customIconUrl = './logo.png';
 
       const iconEl = document.getElementById('dynamicAppIcon');
       const appleEl = document.getElementById('dynamicAppleIcon');
-      if (iconEl) iconEl.href = iconDataUrl;
-      if (appleEl) appleEl.href = iconDataUrl;
+      if (iconEl) iconEl.href = customIconUrl;
+      if (appleEl) appleEl.href = customIconUrl;
 
       // Buat Web App Manifest dinamis agar Android mengenalinya sebagai aplikasi standalone
       const manifestObj = {
@@ -599,15 +593,15 @@
         theme_color: '#0F172A',
         icons: [
           {
-            src: iconDataUrl,
+            src: customIconUrl,
             sizes: '192x192',
-            type: 'image/svg+xml',
+            type: 'image/png',
             purpose: 'any maskable'
           },
           {
-            src: iconDataUrl,
+            src: customIconUrl,
             sizes: '512x512',
-            type: 'image/svg+xml',
+            type: 'image/png',
             purpose: 'any maskable'
           }
         ]

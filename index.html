@@ -8,6 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Absensi Latihan — BARABAS DRUM CORPS</title>
+  <link id="dynamicManifest" rel="manifest" href="manifest.json" />
+  <link id="dynamicAppIcon" rel="icon" type="image/svg+xml" />
+  <link id="dynamicAppleIcon" rel="apple-touch-icon" />
 
   <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -120,6 +123,31 @@
       </div>
     </div>
   </header>
+
+  <!-- Banner Install Aplikasi Android (PWA) -->
+  <div id="installAppBanner" class="hidden max-w-lg mx-auto w-full px-4 pt-3">
+    <div class="rounded-2xl bg-gradient-to-r from-crimson-700/90 via-crimson-600/90 to-amber-600/90 border border-amber-400/40 p-3.5 shadow-xl flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-navy-950/80 flex items-center justify-center text-amber-400 shrink-0 font-extrabold text-xs">
+          APK
+        </div>
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold text-white truncate">Pasang di Layar Utama Android</div>
+          <div class="text-[11px] text-amber-100/90 truncate">Buka cepat seperti aplikasi Android tanpa browser</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="triggerInstallPWA()"
+          class="rounded-xl bg-white hover:bg-amber-50 active:scale-95 px-3 py-2 text-xs font-extrabold text-slate-950 shadow transition">
+          Install
+        </button>
+        <button type="button" onclick="dismissInstallBanner()" title="Tutup"
+          class="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-black/20 transition">
+          ✕
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Main Content Area -->
   <main class="flex-1 w-full max-w-lg mx-auto px-4 pt-4 pb-24">
@@ -545,6 +573,90 @@
   </nav>
 
   <script>
+    // ==================== PWA MANIFEST & SERVICE WORKER (ANDROID APP) ====================
+    let deferredInstallPrompt = null;
+
+    function setupAndroidPWA() {
+      // Buat ikon aplikasi SVG 512x512 dengan emblem Barabas Drum Corps
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#DC2626"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#0F172A"/><rect x="24" y="24" width="464" height="464" rx="96" fill="none" stroke="url(#g)" stroke-width="20"/><g transform="translate(96,96) scale(13.33)" fill="none" stroke="#FBBF24" stroke-width="2.2"><ellipse cx="12" cy="7" rx="8" ry="3.5"/><path d="M4 7v10c0 1.93 3.58 3.5 8 3.5s8-1.57 8-3.5V7"/><path d="M7.5 10.2l4.5 9.8 4.5-9.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 4l6 4M21 4l-6 4" stroke-linecap="round"/></g></svg>`;
+      const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+      const iconEl = document.getElementById('dynamicAppIcon');
+      const appleEl = document.getElementById('dynamicAppleIcon');
+      if (iconEl) iconEl.href = iconDataUrl;
+      if (appleEl) appleEl.href = iconDataUrl;
+
+      // Buat Web App Manifest dinamis agar Android mengenalinya sebagai aplikasi standalone
+      const manifestObj = {
+        name: 'Absensi Barabas Drum Corps',
+        short_name: 'Absen Barabas',
+        description: 'Aplikasi Presensi Latihan Barabas Drum Corps Politeknik Negeri Jember',
+        start_url: window.location.href.split('#')[0],
+        scope: './',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#070B14',
+        theme_color: '#0F172A',
+        icons: [
+          {
+            src: iconDataUrl,
+            sizes: '192x192',
+            type: 'image/svg+xml',
+            purpose: 'any maskable'
+          },
+          {
+            src: iconDataUrl,
+            sizes: '512x512',
+            type: 'image/svg+xml',
+            purpose: 'any maskable'
+          }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      const manifestUrl = URL.createObjectURL(manifestBlob);
+      const manifestEl = document.getElementById('dynamicManifest');
+      if (manifestEl) manifestEl.href = manifestUrl;
+
+      // Daftarkan Service Worker ringan agar memenuhi syarat instalasi aplikasi Android
+      if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      // Tangkap event instalasi Chrome Android
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+        if (!isStandalone) {
+          document.getElementById('installAppBanner')?.classList.remove('hidden');
+        }
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        document.getElementById('installAppBanner')?.classList.add('hidden');
+        showToast('Aplikasi Absen Barabas berhasil terpasang di HP Android!', 'success');
+      });
+    }
+
+    async function triggerInstallPWA() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          document.getElementById('installAppBanner')?.classList.add('hidden');
+        }
+        deferredInstallPrompt = null;
+      } else {
+        showToast('Ketuk ikon titik tiga (⋮) di pojok kanan atas Chrome Android → pilih "Tambahkan ke layar utama / Install app".', 'info');
+      }
+    }
+
+    function dismissInstallBanner() {
+      document.getElementById('installAppBanner')?.classList.add('hidden');
+    }
+
     // ==================== KONFIGURASI & DATA SECTION ====================
     const STORAGE_KEYS = {
       CONFIG: 'barabas_absensi_config_v3',
@@ -1751,6 +1863,8 @@ function doGet(e) {
 
     // ==================== INISIALISASI APLIKASI ====================
     window.onload = function () {
+      setupAndroidPWA();
+
       const inputTanggal = document.getElementById('inputTanggal');
       if (inputTanggal) {
         inputTanggal.value = getTodayDateString();

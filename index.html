@@ -102,7 +102,7 @@
         <div id="liveClock" class="font-mono text-sm font-bold text-gold-400 tracking-tight">--:--:-- WIB</div>
         <div class="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-full bg-slate-800/90 border border-slate-700 text-[10px] font-mono text-slate-300">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>Sheet: <strong id="headerSheetTarget" class="text-white">----/--/--</strong></span>
+          <span>Tab: <strong id="headerSheetTarget" class="text-white">Pilih Section</strong></span>
         </div>
       </div>
     </div>
@@ -186,17 +186,17 @@
         <div class="flex items-center justify-between border-b border-slate-800 pb-3">
           <div>
             <h3 class="text-base font-extrabold text-white">Formulir Presensi Latihan</h3>
-            <p class="text-xs text-slate-400">Otomatis membuat tab sheet baru sesuai tanggal</p>
+            <p class="text-xs text-slate-400">Otomatis masuk ke tab section masing-masing di Sheet</p>
           </div>
           <span class="px-2.5 py-1 rounded-lg bg-crimson-600/20 border border-crimson-500/30 text-[11px] font-bold text-crimson-400">
             REAL-TIME
           </span>
         </div>
 
-        <!-- Tanggal Latihan (Auto Sheet Tab Name) -->
+        <!-- Tanggal Latihan -->
         <div>
           <label for="inputTanggal" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-            Tanggal Latihan (Nama Tab Sheet Otomatis) <span class="text-crimson-500">*</span>
+            Tanggal Latihan <span class="text-crimson-500">*</span>
           </label>
           <div class="relative">
             <input type="date" id="inputTanggal" required
@@ -206,68 +206,84 @@
             <svg class="w-3.5 h-3.5 text-gold-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <span>Jika tanggal berbeda, sistem otomatis membuat worksheet baru bernama <strong id="hintSheetName" class="text-gold-400 font-mono">YYYY-MM-DD</strong>.</span>
+            <span>Data akan langsung masuk ke halaman/tab <strong id="hintSheetName" class="text-gold-400 font-mono">Section</strong> pada Google Sheets.</span>
           </p>
         </div>
 
-        <!-- Nama Lengkap -->
-        <div>
-          <label for="inputNama" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-            Nama Lengkap Anggota <span class="text-crimson-500">*</span>
-          </label>
-          <input type="text" id="inputNama" placeholder="Contoh: Ahmad Fauzi Pratama" required autocomplete="name"
-            class="w-full rounded-xl bg-navy-950 border border-slate-700 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
-        </div>
-
-        <!-- NIM / Angkatan & Seksi / Divisi -->
+        <!-- NIM & Nama Lengkap -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label for="inputNim" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-              NIM / Angkatan
+              NIM <span class="text-crimson-500">*</span>
             </label>
-            <input type="text" id="inputNim" placeholder="Contoh: E32251234 / Angk. 18"
-              class="w-full rounded-xl bg-navy-950 border border-slate-700 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
+            <input type="text" id="inputNim" placeholder="Contoh: E32251234" required
+              class="w-full rounded-xl bg-navy-950 border border-slate-700 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 px-3.5 py-3 text-sm font-mono text-white placeholder-slate-500 outline-none transition" />
           </div>
 
           <div>
-            <label for="inputDivisi" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-              Seksi / Divisi <span class="text-crimson-500">*</span>
+            <label for="inputNama" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+              Nama Lengkap <span class="text-crimson-500">*</span>
             </label>
-            <select id="inputDivisi" required
+            <input type="text" id="inputNama" placeholder="Contoh: Ahmad Fauzi Pratama" required autocomplete="name"
+              class="w-full rounded-xl bg-navy-950 border border-slate-700 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none transition" />
+          </div>
+        </div>
+
+        <!-- Section & Instrumen / Peran (Dinamis 4 Section) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="inputSection" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+              Section (Tab Sheet) <span class="text-crimson-500">*</span>
+            </label>
+            <select id="inputSection" required
               class="w-full rounded-xl bg-navy-950 border border-slate-700 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 px-3.5 py-3 text-sm text-white outline-none transition">
-              <option value="" disabled selected>-- Pilih Divisi --</option>
-              <option value="Battery / Percussion">Battery / Percussion</option>
-              <option value="Pit Instrument / Front Ensemble">Pit Instrument / Front Ensemble</option>
+              <option value="" disabled selected>-- Pilih Section --</option>
               <option value="Brass">Brass</option>
+              <option value="Battery">Battery</option>
+              <option value="Pit">Pit</option>
               <option value="Color Guard">Color Guard</option>
-              <option value="Field Commander / Mayoret">Field Commander / Mayoret</option>
-              <option value="Pelatih / Pengurus">Pelatih / Pengurus</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="inputInstrumen" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+              Instrumen / Peran <span class="text-crimson-500">*</span>
+            </label>
+            <select id="inputInstrumen" required disabled
+              class="w-full rounded-xl bg-navy-950 border border-slate-700 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 px-3.5 py-3 text-sm text-white disabled:opacity-50 outline-none transition">
+              <option value="" disabled selected>-- Pilih Section Dulu --</option>
             </select>
           </div>
         </div>
 
-        <!-- Status Kehadiran (Radio Pills) -->
+        <!-- Status Kehadiran (4 Status Sesuai Spreadsheet) -->
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
             Status Kehadiran <span class="text-crimson-500">*</span>
           </label>
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <label class="cursor-pointer">
               <input type="radio" name="statusKehadiran" value="Hadir" class="peer sr-only" checked />
-              <div class="p-3 rounded-xl bg-navy-950 border border-slate-700 peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500 peer-checked:text-emerald-300 text-slate-400 text-center text-xs font-bold transition select-none">
+              <div class="p-2.5 rounded-xl bg-navy-950 border border-slate-700 peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500 peer-checked:text-emerald-300 text-slate-400 text-center text-xs font-bold transition select-none">
                 ✅ Hadir
               </div>
             </label>
             <label class="cursor-pointer">
               <input type="radio" name="statusKehadiran" value="Terlambat" class="peer sr-only" />
-              <div class="p-3 rounded-xl bg-navy-950 border border-slate-700 peer-checked:bg-amber-500/20 peer-checked:border-amber-500 peer-checked:text-amber-300 text-slate-400 text-center text-xs font-bold transition select-none">
+              <div class="p-2.5 rounded-xl bg-navy-950 border border-slate-700 peer-checked:bg-amber-500/20 peer-checked:border-amber-500 peer-checked:text-amber-300 text-slate-400 text-center text-xs font-bold transition select-none">
                 ⏰ Terlambat
               </div>
             </label>
             <label class="cursor-pointer">
-              <input type="radio" name="statusKehadiran" value="Izin di Lokasi" class="peer sr-only" />
-              <div class="p-3 rounded-xl bg-navy-950 border border-slate-700 peer-checked:bg-sky-500/20 peer-checked:border-sky-500 peer-checked:text-sky-300 text-slate-400 text-center text-xs font-bold transition select-none">
-                📋 Izin Lokasi
+              <input type="radio" name="statusKehadiran" value="Izin" class="peer sr-only" />
+              <div class="p-2.5 rounded-xl bg-navy-950 border border-slate-700 peer-checked:bg-sky-500/20 peer-checked:border-sky-500 peer-checked:text-sky-300 text-slate-400 text-center text-xs font-bold transition select-none">
+                📋 Izin
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="statusKehadiran" value="Alpa" class="peer sr-only" />
+              <div class="p-2.5 rounded-xl bg-navy-950 border border-slate-700 peer-checked:bg-crimson-600/20 peer-checked:border-crimson-500 peer-checked:text-crimson-300 text-slate-400 text-center text-xs font-bold transition select-none">
+                ❌ Alpa
               </div>
             </label>
           </div>
@@ -349,34 +365,60 @@
     </section>
 
     <!-- ================================================================
-         TAB 2: RIWAYAT (LOG KEHADIRAN & EXPORT EXCEL .CSV)
+         TAB 2: RIWAYAT & EKSPOR EXCEL (.CSV)
          ================================================================ -->
     <section id="tab-riwayat" class="hidden space-y-4">
       <div class="rounded-2xl bg-navy-900 border border-slate-800 p-4 shadow-xl">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-extrabold text-white">Riwayat Presensi Perangkat</h2>
-            <p class="text-xs text-slate-400">Data tersimpan lokal & status sinkronisasi Google Sheet</p>
+            <h2 class="text-base font-extrabold text-white">Riwayat Presensi Latihan</h2>
+            <p class="text-xs text-slate-400">Catatan kehadiran tersimpan di perangkat ini</p>
           </div>
           <button type="button" onclick="exportToExcelCSV()"
-            class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/20 transition">
+            class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md transition shrink-0">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
-            <span>Export ke Excel (.CSV)</span>
+            <span>Ekspor Excel</span>
           </button>
         </div>
 
-        <!-- Date Filter & Summary -->
-        <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <label for="filterRiwayatTanggal" class="text-xs font-semibold text-slate-400">Filter Tanggal:</label>
-            <input type="date" id="filterRiwayatTanggal" onchange="renderRiwayat()"
-              class="rounded-xl bg-navy-950 border border-slate-700 px-2.5 py-1.5 text-xs font-mono text-white outline-none" />
+        <!-- Date & Section Filter -->
+        <div class="mt-4 pt-3 border-t border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <label for="filterRiwayatTanggal" class="text-xs font-semibold text-slate-400">Tanggal:</label>
+              <input type="date" id="filterRiwayatTanggal" onchange="renderRiwayat()"
+                class="rounded-xl bg-navy-950 border border-slate-700 px-2.5 py-1.5 text-xs font-mono text-white outline-none" />
+            </div>
+            <button type="button" onclick="resetFilterRiwayat()" class="text-xs text-gold-400 hover:underline font-semibold">
+              Reset Filter
+            </button>
           </div>
-          <button type="button" onclick="resetFilterTanggal()" class="text-xs text-gold-400 hover:underline font-semibold">
-            Semua Tanggal
-          </button>
+
+          <!-- Section Pills Filter -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="sectionFilterGroup">
+            <button type="button" onclick="setSectionFilter('Semua')" data-sec="Semua"
+              class="sec-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-gold-500 text-navy-950 shrink-0 transition">
+              Semua
+            </button>
+            <button type="button" onclick="setSectionFilter('Brass')" data-sec="Brass"
+              class="sec-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-navy-950 border border-slate-700 text-slate-300 hover:border-slate-500 shrink-0 transition">
+              Brass
+            </button>
+            <button type="button" onclick="setSectionFilter('Battery')" data-sec="Battery"
+              class="sec-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-navy-950 border border-slate-700 text-slate-300 hover:border-slate-500 shrink-0 transition">
+              Battery
+            </button>
+            <button type="button" onclick="setSectionFilter('Pit')" data-sec="Pit"
+              class="sec-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-navy-950 border border-slate-700 text-slate-300 hover:border-slate-500 shrink-0 transition">
+              Pit
+            </button>
+            <button type="button" onclick="setSectionFilter('Color Guard')" data-sec="Color Guard"
+              class="sec-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-navy-950 border border-slate-700 text-slate-300 hover:border-slate-500 shrink-0 transition">
+              Color Guard
+            </button>
+          </div>
         </div>
       </div>
 
@@ -525,12 +567,12 @@
           </div>
         </div>
 
-        <!-- 5. Kode Backend Google Apps Script (Auto New Tab per Date + Drive Photo Upload) -->
+        <!-- 5. Kode Backend Google Apps Script (4 Section Tabs + Drive Photo Upload) -->
         <div class="rounded-2xl bg-navy-900 border border-slate-800 p-4 shadow-xl space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div>
               <h3 class="text-sm font-extrabold text-white">4. Kode Backend Google Apps Script</h3>
-              <p class="text-xs text-slate-400 mt-0.5">Otomatis membuat halaman/tab baru sesuai tanggal (<code class="text-gold-400">YYYY-MM-DD</code>) & menyimpan foto ke Google Drive.</p>
+              <p class="text-xs text-slate-400 mt-0.5">Otomatis memasukkan data ke tab Section (<code class="text-gold-400">Brass</code>, <code class="text-gold-400">Battery</code>, <code class="text-gold-400">Pit</code>, <code class="text-gold-400">Color Guard</code>) & menyimpan foto ke Google Drive.</p>
             </div>
             <button type="button" onclick="copyAppsScriptCode()"
               class="px-3 py-2 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-white text-xs font-extrabold shrink-0 shadow transition">
@@ -633,212 +675,158 @@
       adminPin: '1234'
     };
 
+    const SECTION_INSTRUMENTS = {
+      'Brass': ['Trumpet 1', 'Trumpet 2', 'Mellophone', 'Trombone', 'Euphonium', 'Tuba'],
+      'Battery': ['Snare Drum', 'Tenor / Quad', 'Bass Drum 1', 'Bass Drum 2', 'Bass Drum 3', 'Bass Drum 4', 'Bass Drum 5'],
+      'Pit': ['Marimba 1', 'Vibraphone', 'Xylophone', 'Timpani / Synth', 'Cymbal / Auxiliary'],
+      'Color Guard': ['Flag', 'Rifle', 'Sabre', 'Flag / Rifle']
+    };
+
     const STORAGE_KEYS = {
-      CONFIG: 'barabas_absensi_config_v1',
-      LOGS: 'barabas_absensi_logs_v1',
-      PROFILE: 'barabas_member_profile_v1'
+      CONFIG: 'barabas_absen_config_v2',
+      LOGS: 'barabas_absen_logs_v2'
     };
 
-    let appConfig = loadConfig();
-    let currentGPS = {
-      lat: null,
-      lng: null,
-      accuracy: null,
-      distance: null,
-      insideGor: false,
-      error: null
-    };
-    let watchId = null;
-    let compressedPhotoData = {
-      base64: null,      // Raw base64 without data:image prefix for Google Apps Script
-      dataUrl: null,     // Full data URL for local preview & thumbnail
-      mimeType: 'image/jpeg',
-      sizeKB: 0
-    };
-    let adminUnlocked = false;
-
-    // =========================================================================
-    // 2. GOOGLE APPS SCRIPT TEMPLATE (AUTO NEW TAB PER DATE + DRIVE PHOTO)
-    // =========================================================================
-    const GOOGLE_APPS_SCRIPT_TEMPLATE = `/**
- * BACKEND ABSENSI BARABAS DRUM CORPS - POLITEKNIK NEGERI JEMBER
- * Fitur:
- * 1. Otomatis membuat worksheet/tab baru setiap tanggal berbeda (Format: YYYY-MM-DD)
- * 2. Menyimpan foto bukti latihan ke folder Google Drive & menautkan link-nya di Sheet
- * 3. Real-time append baris presensi
- */
-
-const FOLDER_FOTO_NAMA = "Foto_Absensi_Barabas_Drum_Corps";
+    const APPS_SCRIPT_TEMPLATE = `const FOLDER_FOTO_ID = ""; // Opsional: isi ID folder Google Drive khusus foto bukti
 
 function doPost(e) {
   try {
     const data = JSON.parse(e.postData.contents);
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     
-    // Nama tab otomatis sesuai tanggal latihan (YYYY-MM-DD)
-    const namaSheet = data.tanggal || Utilities.formatDate(new Date(), "Asia/Jakarta", "yyyy-MM-dd");
-    let sheet = ss.getSheetByName(namaSheet);
+    const allowedSections = [
+      "Brass",
+      "Battery",
+      "Pit",
+      "Color Guard"
+    ];
+    const targetTab = allowedSections.includes(data.section) ? data.section : "Brass";
+    let sheet = ss.getSheetByName(targetTab);
     
-    // Jika tanggal baru / tab belum ada, otomatis buat tab baru beserta header rapi
     if (!sheet) {
-      sheet = ss.insertSheet(namaSheet);
-      const headers = [
-        "No",
-        "Waktu Presensi (WIB)",
-        "Tanggal Latihan",
-        "Nama Lengkap",
-        "NIM / Angkatan",
-        "Seksi / Divisi",
-        "Status Kehadiran",
-        "Jarak dari GOR (m)",
-        "Koordinat GPS",
-        "Link Foto Bukti",
-        "Keterangan"
-      ];
-      sheet.appendRow(headers);
-      
-      // Styling Header Tab Baru
-      const headerRange = sheet.getRange(1, 1, 1, headers.length);
-      headerRange.setBackground("#0F172A");
-      headerRange.setFontColor("#FBBF24");
-      headerRange.setFontWeight("bold");
-      sheet.setFrozenRows(1);
+      sheet = ss.insertSheet(targetTab);
+      sheet.appendRow([
+        "No", "Tanggal", "Waktu Submit", "NIM", "Nama Lengkap",
+        "Section", "Instrumen / Peran", "Status Kehadiran",
+        "Koordinat GPS", "Jarak dari GOR (m)", "Link Foto Bukti", "Keterangan"
+      ]);
     }
-    
-    // Simpan Foto Base64 ke Google Drive
-    let linkFoto = "Tidak ada foto";
-    if (data.fotoBase64) {
-      const folder = getOrCreateFolder_(FOLDER_FOTO_NAMA);
-      const subFolder = getOrCreateSubFolder_(folder, namaSheet);
-      const decoded = Utilities.base64Decode(data.fotoBase64);
-      const safeName = (data.nama || "Anggota").replace(/[^a-zA-Z0-9]/g, "_");
-      const fileName = namaSheet + "_" + safeName + "_" + Date.now() + ".jpg";
-      const blob = Utilities.newBlob(decoded, data.fotoMimeType || "image/jpeg", fileName);
-      const file = subFolder.createFile(blob);
+
+    let fotoUrl = "-";
+    if (data.photoBase64) {
+      const contentType = data.photoMime || "image/jpeg";
+      const base64Data = data.photoBase64.split(",").pop();
+      const blob = Utilities.newBlob(
+        Utilities.base64Decode(base64Data),
+        contentType,
+        (data.tanggal || "absen") + "_" + (data.nim || "anggota") + "_" + (data.nama || "barabas") + ".jpg"
+      );
+      const folder = FOLDER_FOTO_ID ? DriveApp.getFolderById(FOLDER_FOTO_ID) : DriveApp.getRootFolder();
+      const file = folder.createFile(blob);
       file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-      linkFoto = file.getUrl();
+      fotoUrl = file.getUrl();
     }
-    
-    // Tambahkan baris data presensi
-    const nomorUrut = sheet.getLastRow();
-    const koordinat = data.latitude && data.longitude ? (data.latitude + ", " + data.longitude) : "Mode Simulasi";
-    
+
+    const lastRow = sheet.getLastRow();
+    const nextNo = lastRow >= 2 ? lastRow : 1;
+
     sheet.appendRow([
-      nomorUrut,
-      data.waktu || "",
-      namaSheet,
-      data.nama || "",
+      nextNo,
+      data.tanggal || Utilities.formatDate(new Date(), "Asia/Jakarta", "yyyy-MM-dd"),
+      data.waktuSubmit || Utilities.formatDate(new Date(), "Asia/Jakarta", "HH:mm:ss"),
       data.nim || "-",
-      data.divisi || "",
+      data.nama || "-",
+      targetTab,
+      data.instrumen || "-",
       data.status || "Hadir",
-      data.jarakMeter !== null ? data.jarakMeter + " m" : "Simulasi",
-      koordinat,
-      linkFoto,
+      data.koordinat || "-",
+      data.jarak || "-",
+      fotoUrl,
       data.keterangan || "-"
     ]);
-    
+
     return ContentService
-      .createTextOutput(JSON.stringify({ status: "success", sheet: namaSheet, fotoUrl: linkFoto }))
+      .createTextOutput(JSON.stringify({ status: "success", tab: targetTab, no: nextNo }))
       .setMimeType(ContentService.MimeType.JSON);
-      
   } catch (err) {
     return ContentService
       .createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
       .setMimeType(ContentService.MimeType.JSON);
   }
-}
-
-function getOrCreateFolder_(folderName) {
-  const folders = DriveApp.getFoldersByName(folderName);
-  return folders.hasNext() ? folders.next() : DriveApp.createFolder(folderName);
-}
-
-function getOrCreateSubFolder_(parentFolder, subName) {
-  const folders = parentFolder.getFoldersByName(subName);
-  return folders.hasNext() ? folders.next() : parentFolder.createFolder(subName);
 }`;
 
+    let appConfig = { ...DEFAULT_CONFIG };
+    let currentGPS = {
+      lat: null,
+      lng: null,
+      accuracy: null,
+      distance: null,
+      isInsideGor: false,
+      error: null
+    };
+    let compressedPhotoData = null; // { base64, mime, sizeKB, width, height }
+    let watchId = null;
+    let activeSectionFilter = 'Semua';
+
     // =========================================================================
-    // 3. INISIALISASI APLIKASI
+    // 2. HELPER UTILITIES (TOAST, TANGGAL, WAKTU, HAVERSINE DISTANCE)
     // =========================================================================
-    document.addEventListener('DOMContentLoaded', () => {
-      initDateAndClock();
-      loadSavedProfile();
-      populateSettingsUI();
-      updateRiwayatBadge();
-      startGPSWatcher();
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
 
-      // Listener perubahan tanggal -> update indikator tab target Google Sheet
-      const inputTanggal = document.getElementById('inputTanggal');
-      inputTanggal.addEventListener('change', (e) => {
-        updateTargetSheetIndicators(e.target.value);
-      });
+      const styles = {
+        success: 'bg-emerald-950/95 border-emerald-500 text-emerald-200',
+        error: 'bg-crimson-950/95 border-crimson-500 text-crimson-200',
+        warning: 'bg-amber-950/95 border-amber-500 text-amber-200',
+        info: 'bg-navy-900/95 border-slate-600 text-slate-100'
+      };
 
-      // Listener kamera / upload foto Android
-      document.getElementById('inputFoto').addEventListener('change', handlePhotoCapture);
+      const icons = {
+        success: '✅',
+        error: '⚠️',
+        warning: '🔔',
+        info: 'ℹ️'
+      };
 
-      // Listener submit form presensi
-      document.getElementById('attendanceForm').addEventListener('submit', handleFormSubmit);
-    });
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-md text-xs font-semibold flex items-center gap-2.5 transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span class="text-sm shrink-0">${icons[type] || icons.info}</span><span class="leading-snug">${message}</span>`;
 
-    function loadConfig() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.CONFIG);
-        return raw ? { ...DEFAULT_CONFIG, ...JSON.parse(raw) } : { ...DEFAULT_CONFIG };
-      } catch {
-        return { ...DEFAULT_CONFIG };
-      }
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
     }
 
-    function getLocalTodayYYYYMMDD() {
+    function getTodayDateString() {
       const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const dd = String(now.getDate()).padStart(2, '0');
-      return `${yyyy}-${mm}-${dd}`;
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     }
 
-    function initDateAndClock() {
-      const todayStr = getLocalTodayYYYYMMDD();
-      document.getElementById('inputTanggal').value = todayStr;
-      updateTargetSheetIndicators(todayStr);
-
-      function updateClock() {
-        const now = new Date();
-        const timeStr = now.toLocaleTimeString('id-ID', {
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-          hour12: false
-        }).replace(/\./g, ':');
-        document.getElementById('liveClock').textContent = `${timeStr} WIB`;
-      }
-      updateClock();
-      setInterval(updateClock, 1000);
+    function getCurrentTimeString() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      return `${hh}:${mm}:${ss}`;
     }
 
-    function updateTargetSheetIndicators(dateVal) {
-      const val = dateVal || getLocalTodayYYYYMMDD();
-      document.getElementById('headerSheetTarget').textContent = val;
-      document.getElementById('hintSheetName').textContent = val;
-    }
-
-    function loadSavedProfile() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROFILE) || '{}');
-        if (saved.nama) document.getElementById('inputNama').value = saved.nama;
-        if (saved.nim) document.getElementById('inputNim').value = saved.nim;
-        if (saved.divisi) document.getElementById('inputDivisi').value = saved.divisi;
-      } catch (e) {
-        console.warn('Gagal memuat profil tersimpan:', e);
+    function updateLiveClock() {
+      const el = document.getElementById('liveClock');
+      if (el) {
+        el.textContent = `${getCurrentTimeString()} WIB`;
       }
     }
 
-    // =========================================================================
-    // 4. GPS GEOFENCING ENGINE (HAVERSINE & WATCHPOSITION)
-    // =========================================================================
-    function calculateHaversineMeters(lat1, lon1, lat2, lon2) {
-      const R = 6371000; // Radius bumi dalam meter
+    // Menghitung jarak (meter) antara dua koordinat GPS menggunakan rumus Haversine
+    function calculateDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371e3; // Radius bumi dalam meter
       const toRad = (deg) => (deg * Math.PI) / 180;
       const dLat = toRad(lat2 - lat1);
       const dLon = toRad(lon2 - lon1);
@@ -850,587 +838,34 @@ function getOrCreateSubFolder_(parentFolder, subName) {
       return Math.round(R * c);
     }
 
-    function startGPSWatcher() {
-      if (!('geolocation' in navigator)) {
-        currentGPS.error = 'Browser tidak mendukung GPS.';
-        updateGeofenceUI();
-        return;
-      }
-
-      if (watchId !== null) {
-        navigator.geolocation.clearWatch(watchId);
-      }
-
-      watchId = navigator.geolocation.watchPosition(
-        (pos) => {
-          currentGPS.lat = pos.coords.latitude;
-          currentGPS.lng = pos.coords.longitude;
-          currentGPS.accuracy = Math.round(pos.coords.accuracy);
-          currentGPS.error = null;
-          evaluateGeofence();
-        },
-        (err) => {
-          let msg = 'Gagal mendapatkan sinyal GPS.';
-          if (err.code === 1) msg = 'Izin lokasi ditolak. Aktifkan GPS & izinkan lokasi di browser.';
-          else if (err.code === 2) msg = 'Sinyal GPS tidak tersedia. Pastikan GPS HP aktif.';
-          else if (err.code === 3) msg = 'Waktu pencarian GPS habis. Tekan Refresh GPS.';
-          currentGPS.error = msg;
-          evaluateGeofence();
-        },
-        {
-          enableHighAccuracy: true,
-          maximumAge: 5000,
-          timeout: 15000
+    // =========================================================================
+    // 3. MANAJEMEN KONFIGURASI & PENYIMPANAN LOKAL
+    // =========================================================================
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.CONFIG);
+        if (raw) {
+          appConfig = { ...DEFAULT_CONFIG, ...JSON.parse(raw) };
         }
-      );
-    }
-
-    function refreshGPS() {
-      const icon = document.getElementById('refreshGpsIcon');
-      icon.classList.add('animate-spin');
-      setTimeout(() => icon.classList.remove('animate-spin'), 1000);
-      startGPSWatcher();
-      showToast('Memperbarui koordinat satelit GPS...', 'info');
-    }
-
-    function evaluateGeofence() {
-      if (currentGPS.lat !== null && currentGPS.lng !== null) {
-        currentGPS.distance = calculateHaversineMeters(
-          currentGPS.lat,
-          currentGPS.lng,
-          Number(appConfig.gorLat),
-          Number(appConfig.gorLng)
-        );
-      } else {
-        currentGPS.distance = null;
+      } catch (e) {
+        console.error('Gagal memuat konfigurasi:', e);
+        appConfig = { ...DEFAULT_CONFIG };
       }
-
-      const withinRadius = currentGPS.distance !== null && currentGPS.distance <= Number(appConfig.radiusMeter);
-      currentGPS.insideGor = Boolean(appConfig.simulationMode || withinRadius);
-      updateGeofenceUI();
+      applyConfigToUI();
     }
 
-    function updateGeofenceUI() {
+    function applyConfigToUI() {
       document.getElementById('gorLocationName').textContent = appConfig.gorName;
       document.getElementById('telemetryRadius').textContent = `${appConfig.radiusMeter} meter`;
 
       const simBadge = document.getElementById('simBadge');
-      if (appConfig.simulationMode) simBadge.classList.remove('hidden');
-      else simBadge.classList.add('hidden');
-
-      const banner = document.getElementById('geofenceStatusBanner');
-      const dot = document.getElementById('geofenceDot');
-      const statusText = document.getElementById('geofenceStatusText');
-      const distPill = document.getElementById('geofenceDistancePill');
-      const gpsIconBg = document.getElementById('gpsIconBg');
-      const gpsPulseRing = document.getElementById('gpsPulseRing');
-
-      const btnSubmit = document.getElementById('btnSubmitAbsen');
-      const btnSubmitText = document.getElementById('btnSubmitText');
-      const lockAlert = document.getElementById('submitLockAlert');
-      const lockReason = document.getElementById('submitLockReason');
-
-      // Telemetry numbers
-      if (currentGPS.distance !== null) {
-        document.getElementById('telemetryDistance').textContent = `${currentGPS.distance} meter`;
-        document.getElementById('telemetryAccuracy').textContent = `±${currentGPS.accuracy} m`;
-        document.getElementById('telemetryCoords').textContent = `Lat: ${currentGPS.lat.toFixed(5)}, Lng: ${currentGPS.lng.toFixed(5)}`;
-        distPill.textContent = `${currentGPS.distance} m`;
+      if (appConfig.simulationMode) {
+        simBadge.classList.remove('hidden');
       } else {
-        document.getElementById('telemetryDistance').textContent = appConfig.simulationMode ? 'Simulasi' : '-- meter';
-        document.getElementById('telemetryAccuracy').textContent = '±-- m';
-        document.getElementById('telemetryCoords').textContent = 'Lat: -, Lng: -';
-        distPill.textContent = appConfig.simulationMode ? 'SIM' : '-- m';
+        simBadge.classList.add('hidden');
       }
 
-      document.getElementById('gpsErrorMsg').textContent = currentGPS.error || '';
-
-      // State 1: Inside GOR Area (or Simulation Mode Active)
-      if (currentGPS.insideGor) {
-        banner.className = 'mt-3 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-between gap-2';
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
-        statusText.className = 'text-xs font-extrabold tracking-wide text-emerald-300';
-        statusText.textContent = appConfig.simulationMode
-          ? 'MODE SIMULASI AKTIF — SIAP ABSEN'
-          : 'DI DALAM AREA GOR — SIAP ABSEN';
-
-        gpsIconBg.className = 'relative w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-500/50 flex items-center justify-center text-emerald-400';
-        gpsPulseRing.className = 'absolute inset-0 rounded-full bg-emerald-500/30 pulse-ring';
-
-        btnSubmit.disabled = false;
-        btnSubmitText.textContent = '🚀 Kirim Presensi Latihan';
-        lockAlert.classList.add('hidden');
-        return;
-      }
-
-      // State 2: Outside GOR Area (GPS Detected)
-      if (currentGPS.distance !== null && currentGPS.distance > Number(appConfig.radiusMeter)) {
-        const selisih = currentGPS.distance - Number(appConfig.radiusMeter);
-        banner.className = 'mt-3 px-3.5 py-2.5 rounded-xl bg-crimson-600/20 border border-crimson-500/40 flex items-center justify-between gap-2';
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-crimson-500 shrink-0';
-        statusText.className = 'text-xs font-extrabold tracking-wide text-crimson-300';
-        statusText.textContent = 'DI LUAR AREA GOR — ABSEN TERKUNCI';
-
-        gpsIconBg.className = 'relative w-9 h-9 rounded-full bg-crimson-600/20 border border-crimson-500/50 flex items-center justify-center text-crimson-400';
-        gpsPulseRing.className = 'absolute inset-0 rounded-full bg-crimson-500/30 pulse-ring';
-
-        btnSubmit.disabled = true;
-        btnSubmitText.textContent = `🔒 Di Luar Area GOR (${selisih}m lagi)`;
-        lockAlert.classList.remove('hidden');
-        lockReason.textContent = `Posisi Anda berjarak ${currentGPS.distance} meter dari ${appConfig.gorName} (${selisih} meter di luar batas radius ${appConfig.radiusMeter}m). Silakan mendekat ke area GOR lalu tekan Refresh GPS.`;
-        return;
-      }
-
-      // State 3: Still Searching / GPS Error
-      banner.className = 'mt-3 px-3.5 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-between gap-2';
-      dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping shrink-0';
-      statusText.className = 'text-xs font-extrabold tracking-wide text-amber-300';
-      statusText.textContent = currentGPS.error ? 'GPS BELUM AKTIF / TERBLOKIR' : 'MENDETEKSI LOKASI GPS ANDA...';
-
-      gpsIconBg.className = 'relative w-9 h-9 rounded-full bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400';
-      gpsPulseRing.className = 'absolute inset-0 rounded-full bg-amber-500/30 pulse-ring';
-
-      btnSubmit.disabled = true;
-      btnSubmitText.textContent = '🔒 Menunggu Lokasi Area GOR...';
-      lockAlert.classList.remove('hidden');
-      lockReason.textContent = currentGPS.error || 'Sistem sedang mengunci koordinat GPS Anda untuk memastikan kehadiran di area GOR.';
-    }
-
-    // =========================================================================
-    // 5. ANDROID CAMERA CAPTURE & CANVAS IMAGE COMPRESSION
-    // =========================================================================
-    function handlePhotoCapture(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-
-      if (!file.type.startsWith('image/')) {
-        showToast('File yang dipilih harus berupa gambar/foto.', 'error');
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const img = new Image();
-        img.onload = function () {
-          // Resize max width 1024px & compress to JPEG 0.75 for fast mobile upload
-          const MAX_WIDTH = 1024;
-          let width = img.width;
-          let height = img.height;
-
-          if (width > MAX_WIDTH) {
-            height = Math.round((height * MAX_WIDTH) / width);
-            width = MAX_WIDTH;
-          }
-
-          const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
-
-          // Watermark timestamp & location subtly at bottom corner
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-          ctx.fillRect(0, height - 34, width, 34);
-          ctx.fillStyle = '#FBBF24';
-          ctx.font = 'bold 14px sans-serif';
-          const stampTime = `${document.getElementById('inputTanggal').value} ${new Date().toLocaleTimeString('id-ID')}`;
-          const stampLoc = currentGPS.distance !== null ? `• ${currentGPS.distance}m dari GOR` : '• Barabas Drum Corps';
-          ctx.fillText(`BARABAS DRUM CORPS • ${stampTime} ${stampLoc}`, 12, height - 12);
-
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
-          const base64Clean = dataUrl.split(',')[1];
-          const sizeKB = Math.round((base64Clean.length * 3) / 4 / 1024);
-
-          compressedPhotoData = {
-            base64: base64Clean,
-            dataUrl: dataUrl,
-            mimeType: 'image/jpeg',
-            sizeKB: sizeKB
-          };
-
-          // Update Preview UI
-          document.getElementById('cameraDropzone').classList.add('hidden');
-          document.getElementById('photoPreviewBox').classList.remove('hidden');
-          document.getElementById('photoPreviewImg').src = dataUrl;
-          document.getElementById('photoDimensions').textContent = `(${width}×${height}px)`;
-
-          const sizeBadge = document.getElementById('photoSizeBadge');
-          sizeBadge.textContent = `${sizeKB} KB`;
-          sizeBadge.classList.remove('hidden');
-
-          showToast(`Foto berhasil dikompresi (${sizeKB} KB) & siap dikirim.`, 'success');
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    // =========================================================================
-    // 6. REAL-TIME SUBMISSION TO GOOGLE SHEETS & LOCAL STORAGE
-    // =========================================================================
-    async function handleFormSubmit(e) {
-      e.preventDefault();
-
-      // Re-verify geofence
-      if (!currentGPS.insideGor) {
-        showToast('Absen ditolak: Anda berada di luar area radius GOR!', 'error');
-        return;
-      }
-
-      const tanggal = document.getElementById('inputTanggal').value;
-      const nama = document.getElementById('inputNama').value.trim();
-      const nim = document.getElementById('inputNim').value.trim();
-      const divisi = document.getElementById('inputDivisi').value;
-      const statusRadio = document.querySelector('input[name="statusKehadiran"]:checked');
-      const status = statusRadio ? statusRadio.value : 'Hadir';
-      const keterangan = document.getElementById('inputKeterangan').value.trim();
-
-      if (!tanggal) {
-        showToast('Silakan pilih tanggal latihan.', 'error');
-        return;
-      }
-      if (!nama) {
-        showToast('Nama lengkap anggota wajib diisi.', 'error');
-        document.getElementById('inputNama').focus();
-        return;
-      }
-      if (!divisi) {
-        showToast('Silakan pilih Seksi / Divisi Anda.', 'error');
-        document.getElementById('inputDivisi').focus();
-        return;
-      }
-      if (!compressedPhotoData.base64) {
-        showToast('Wajib mengambil foto bukti latihan di area GOR!', 'error');
-        return;
-      }
-
-      // Save member profile convenience
-      localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify({ nama, nim, divisi }));
-
-      const waktuSekarang = new Date().toLocaleTimeString('id-ID', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false
-      }).replace(/\./g, ':') + ' WIB';
-
-      const payload = {
-        tanggal,
-        waktu: waktuSekarang,
-        nama,
-        nim: nim || '-',
-        divisi,
-        status,
-        keterangan: keterangan || '-',
-        latitude: currentGPS.lat,
-        longitude: currentGPS.lng,
-        jarakMeter: currentGPS.distance,
-        fotoBase64: compressedPhotoData.base64,
-        fotoMimeType: compressedPhotoData.mimeType
-      };
-
-      // Loading State
-      const btnSubmit = document.getElementById('btnSubmitAbsen');
-      const spinner = document.getElementById('submitSpinner');
-      const btnText = document.getElementById('btnSubmitText');
-      btnSubmit.disabled = true;
-      spinner.classList.remove('hidden');
-      btnText.textContent = 'Mengirim ke Google Sheets...';
-
-      let syncedToSheet = false;
-      const scriptUrl = (appConfig.scriptUrl || '').trim();
-
-      if (scriptUrl) {
-        try {
-          // Use text/plain to avoid CORS preflight rejection by Google Apps Script Web App
-          const response = await fetch(scriptUrl, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'text/plain;charset=utf-8'
-            },
-            body: JSON.stringify(payload)
-          });
-
-          if (response.ok) {
-            const resJson = await response.json().catch(() => ({ status: 'success' }));
-            if (resJson.status === 'error') {
-              throw new Error(resJson.message || 'Gagal menulis ke Google Sheet');
-            }
-            syncedToSheet = true;
-          } else {
-            throw new Error(`HTTP ${response.status}`);
-          }
-        } catch (err) {
-          console.error('Error sinkronisasi Google Sheet:', err);
-          showToast('Gagal terhubung ke URL Google Sheet. Data tetap disimpan di Riwayat Lokal.', 'warning');
-        }
-      }
-
-      // Save compact record (with small thumbnail) to LocalStorage for Riwayat & CSV Export
-      createSmallThumbnail(compressedPhotoData.dataUrl, (thumbUrl) => {
-        const logs = getAttendanceLogs();
-        logs.unshift({
-          id: Date.now(),
-          tanggal: payload.tanggal,
-          waktu: payload.waktu,
-          nama: payload.nama,
-          nim: payload.nim,
-          divisi: payload.divisi,
-          status: payload.status,
-          keterangan: payload.keterangan,
-          jarakMeter: payload.jarakMeter,
-          latitude: payload.latitude,
-          longitude: payload.longitude,
-          synced: syncedToSheet,
-          thumbnail: thumbUrl
-        });
-        // Keep last 150 entries locally so localStorage stays lightweight
-        localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(logs.slice(0, 150)));
-        updateRiwayatBadge();
-
-        // Reset Loading State & Photo Input
-        spinner.classList.add('hidden');
-        evaluateGeofence();
-        resetPhotoForm();
-        document.getElementById('inputKeterangan').value = '';
-
-        // Show Confirmation Modal
-        openSuccessModal(payload, syncedToSheet, Boolean(scriptUrl));
-      });
-    }
-
-    function createSmallThumbnail(dataUrl, callback) {
-      const img = new Image();
-      img.onload = function () {
-        const canvas = document.createElement('canvas');
-        const size = 140;
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        const minSide = Math.min(img.width, img.height);
-        const sx = (img.width - minSide) / 2;
-        const sy = (img.height - minSide) / 2;
-        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-        callback(canvas.toDataURL('image/jpeg', 0.6));
-      };
-      img.src = dataUrl;
-    }
-
-    function resetPhotoForm() {
-      compressedPhotoData = { base64: null, dataUrl: null, mimeType: 'image/jpeg', sizeKB: 0 };
-      document.getElementById('inputFoto').value = '';
-      document.getElementById('cameraDropzone').classList.remove('hidden');
-      document.getElementById('photoPreviewBox').classList.add('hidden');
-      document.getElementById('photoSizeBadge').classList.add('hidden');
-    }
-
-    function openSuccessModal(payload, syncedToSheet, hasUrlConfigured) {
-      const modal = document.getElementById('successModal');
-      const title = document.getElementById('modalTitle');
-      const subtitle = document.getElementById('modalSubtitle');
-
-      if (syncedToSheet) {
-        title.textContent = 'Terkirim ke Google Sheets!';
-        subtitle.innerHTML = `Data kehadiran & foto bukti Anda telah masuk secara real-time ke tab worksheet <strong class="text-gold-400 font-mono">${payload.tanggal}</strong>.`;
-      } else if (!hasUrlConfigured) {
-        title.textContent = 'Tersimpan di Mode Lokal';
-        subtitle.innerHTML = `URL Google Apps Script belum diatur di tab <strong>Pengaturan</strong>. Data tetap tersimpan di menu <strong>Riwayat</strong> & siap diekspor ke Excel.`;
-      } else {
-        title.textContent = 'Tersimpan Lokal (Offline Backup)';
-        subtitle.innerHTML = `Koneksi ke Google Sheet terganggu, namun presensi Anda aman tersimpan di perangkat untuk tab <strong class="text-gold-400 font-mono">${payload.tanggal}</strong>.`;
-      }
-
-      document.getElementById('modalDetailNama').textContent = payload.nama;
-      document.getElementById('modalDetailSheet').textContent = payload.tanggal;
-      document.getElementById('modalDetailJarak').textContent =
-        payload.jarakMeter !== null ? `${payload.jarakMeter} meter dari GOR` : 'Mode Simulasi';
-
-      modal.classList.remove('hidden');
-    }
-
-    function closeSuccessModal() {
-      document.getElementById('successModal').classList.add('hidden');
-    }
-
-    // =========================================================================
-    // 7. RIWAYAT & EXPORT KE EXCEL (.CSV UTF-8 BOM)
-    // =========================================================================
-    function getAttendanceLogs() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.LOGS) || '[]');
-      } catch {
-        return [];
-      }
-    }
-
-    function updateRiwayatBadge() {
-      const logs = getAttendanceLogs();
-      const badge = document.getElementById('riwayatBadgeCount');
-      if (logs.length > 0) {
-        badge.textContent = logs.length;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-    }
-
-    function resetFilterTanggal() {
-      document.getElementById('filterRiwayatTanggal').value = '';
-      renderRiwayat();
-    }
-
-    function renderRiwayat() {
-      const container = document.getElementById('riwayatList');
-      const filterDate = document.getElementById('filterRiwayatTanggal').value;
-      let logs = getAttendanceLogs();
-
-      if (filterDate) {
-        logs = logs.filter((item) => item.tanggal === filterDate);
-      }
-
-      if (logs.length === 0) {
-        container.innerHTML = `
-          <div class="rounded-2xl bg-navy-900/60 border border-slate-800 p-8 text-center">
-            <p class="text-sm font-bold text-slate-300">Belum ada data presensi</p>
-            <p class="text-xs text-slate-500 mt-1">Data presensi yang Anda kirim dari perangkat ini akan muncul di sini.</p>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = logs.map((item) => {
-        const statusColor =
-          item.status === 'Hadir'
-            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-            : item.status === 'Terlambat'
-            ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-            : 'bg-sky-500/20 text-sky-300 border-sky-500/40';
-
-        const syncBadge = item.synced
-          ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">✓ Terkirim ke Sheet</span>`
-          : `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 text-[10px] font-bold">● Tersimpan Lokal</span>`;
-
-        return `
-          <div class="rounded-2xl bg-navy-900 border border-slate-800 p-3.5 flex items-center gap-3.5 shadow-md">
-            <img src="${item.thumbnail || 'https://placehold.co/100x100/1E293B/FBBF24?text=BDC'}" alt="Foto ${item.nama}"
-              class="w-16 h-16 rounded-xl object-cover border border-slate-700 shrink-0 bg-navy-950" />
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between gap-2">
-                <h4 class="text-sm font-extrabold text-white truncate">${escapeHtml(item.nama)}</h4>
-                <span class="px-2 py-0.5 rounded-lg border text-[10px] font-bold shrink-0 ${statusColor}">${escapeHtml(item.status)}</span>
-              </div>
-              <p class="text-xs text-gold-400 font-semibold truncate mt-0.5">${escapeHtml(item.divisi)} ${item.nim && item.nim !== '-' ? `• ${escapeHtml(item.nim)}` : ''}</p>
-              <div class="mt-1.5 flex items-center flex-wrap gap-2 text-[11px] text-slate-400 font-mono">
-                <span>📅 ${item.tanggal}</span>
-                <span>⏰ ${item.waktu}</span>
-                <span>📍 ${item.jarakMeter !== null ? item.jarakMeter + 'm' : 'Simulasi'}</span>
-              </div>
-              <div class="mt-1.5 flex items-center justify-between">
-                ${syncBadge}
-                ${item.keterangan && item.keterangan !== '-' ? `<span class="text-[11px] text-slate-400 truncate max-w-[140px]">"${escapeHtml(item.keterangan)}"</span>` : ''}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function exportToExcelCSV() {
-      const filterDate = document.getElementById('filterRiwayatTanggal').value;
-      let logs = getAttendanceLogs();
-      if (filterDate) {
-        logs = logs.filter((item) => item.tanggal === filterDate);
-      }
-
-      if (logs.length === 0) {
-        showToast('Tidak ada data riwayat untuk diekspor ke Excel.', 'warning');
-        return;
-      }
-
-      const headers = [
-        'No',
-        'Tanggal Latihan (Sheet)',
-        'Waktu Presensi',
-        'Nama Lengkap',
-        'NIM / Angkatan',
-        'Seksi / Divisi',
-        'Status Kehadiran',
-        'Jarak dari GOR (meter)',
-        'Latitude',
-        'Longitude',
-        'Status Sync Google Sheet',
-        'Keterangan'
-      ];
-
-      const rows = logs.map((item, idx) => [
-        idx + 1,
-        item.tanggal,
-        item.waktu,
-        `"${(item.nama || '').replace(/"/g, '""')}"`,
-        `"${(item.nim || '-').replace(/"/g, '""')}"`,
-        `"${(item.divisi || '').replace(/"/g, '""')}"`,
-        item.status,
-        item.jarakMeter !== null ? item.jarakMeter : 'Simulasi',
-        item.latitude || '',
-        item.longitude || '',
-        item.synced ? 'Terkirim ke Google Sheet' : 'Lokal Perangkat',
-        `"${(item.keterangan || '-').replace(/"/g, '""')}"`
-      ]);
-
-      // Add UTF-8 BOM (\uFEFF) so Microsoft Excel opens Indonesian characters & columns cleanly
-      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-
-      const a = document.createElement('a');
-      const fileSuffix = filterDate || getLocalTodayYYYYMMDD();
-      a.href = url;
-      a.download = `Absensi_Barabas_Drum_Corps_${fileSuffix}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-
-      showToast('File Excel (.CSV) berhasil diunduh!', 'success');
-    }
-
-    // =========================================================================
-    // 8. TAB NAVIGATION & ADMIN SETTINGS
-    // =========================================================================
-    function switchTab(tabName) {
-      ['absen', 'riwayat', 'pengaturan'].forEach((name) => {
-        const sec = document.getElementById(`tab-${name}`);
-        const nav = document.getElementById(`nav-${name}`);
-        if (name === tabName) {
-          sec.classList.remove('hidden');
-          nav.classList.remove('text-slate-400', 'border-transparent');
-          nav.classList.add('text-gold-400', 'border-gold-400');
-        } else {
-          sec.classList.add('hidden');
-          nav.classList.add('text-slate-400', 'border-transparent');
-          nav.classList.remove('text-gold-400', 'border-gold-400');
-        }
-      });
-
-      if (tabName === 'riwayat') {
-        renderRiwayat();
-      }
-    }
-
-    function unlockAdmin() {
-      const entered = document.getElementById('inputAdminPin').value.trim();
-      if (entered === appConfig.adminPin) {
-        adminUnlocked = true;
-        document.getElementById('adminLockScreen').classList.add('hidden');
-        document.getElementById('adminPanelContent').classList.remove('hidden');
-        populateSettingsUI();
-        showToast('Akses Pengaturan Admin dibuka.', 'success');
-      } else {
-        showToast('PIN Admin salah! Coba lagi.', 'error');
-      }
-    }
-
-    function populateSettingsUI() {
+      // Admin fields
       document.getElementById('toggleSimulasi').checked = Boolean(appConfig.simulationMode);
       document.getElementById('cfgScriptUrl').value = appConfig.scriptUrl || '';
       document.getElementById('cfgGorName').value = appConfig.gorName;
@@ -1438,40 +873,35 @@ function getOrCreateSubFolder_(parentFolder, subName) {
       document.getElementById('cfgLng').value = appConfig.gorLng;
       document.getElementById('cfgRadius').value = appConfig.radiusMeter;
       document.getElementById('cfgRadiusLabel').textContent = `${appConfig.radiusMeter} meter`;
-      document.getElementById('appsScriptCodeBox').value = GOOGLE_APPS_SCRIPT_TEMPLATE;
+
+      evaluateGeofenceStatus();
     }
 
-    function saveSettings(showNotification = false) {
-      appConfig.simulationMode = document.getElementById('toggleSimulasi').checked;
-      appConfig.scriptUrl = document.getElementById('cfgScriptUrl').value.trim();
-      appConfig.gorName = document.getElementById('cfgGorName').value.trim() || DEFAULT_CONFIG.gorName;
+    function saveSettings(notify = false) {
+      const sim = document.getElementById('toggleSimulasi').checked;
+      const url = document.getElementById('cfgScriptUrl').value.trim();
+      const name = document.getElementById('cfgGorName').value.trim() || DEFAULT_CONFIG.gorName;
+      const lat = parseFloat(document.getElementById('cfgLat').value);
+      const lng = parseFloat(document.getElementById('cfgLng').value);
+      const radius = parseInt(document.getElementById('cfgRadius').value, 10) || 100;
 
-      const latVal = parseFloat(document.getElementById('cfgLat').value);
-      const lngVal = parseFloat(document.getElementById('cfgLng').value);
-      const radVal = parseInt(document.getElementById('cfgRadius').value, 10);
+      appConfig.simulationMode = sim;
+      appConfig.scriptUrl = url;
+      appConfig.gorName = name;
+      if (!Number.isNaN(lat)) appConfig.gorLat = lat;
+      if (!Number.isNaN(lng)) appConfig.gorLng = lng;
+      appConfig.radiusMeter = radius;
 
-      if (!isNaN(latVal)) appConfig.gorLat = latVal;
-      if (!isNaN(lngVal)) appConfig.gorLng = lngVal;
-      if (!isNaN(radVal)) appConfig.radiusMeter = radVal;
+      try {
+        localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(appConfig));
+      } catch (e) {
+        console.error('Gagal menyimpan konfigurasi:', e);
+      }
 
-      localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(appConfig));
-      evaluateGeofence();
-
-      if (showNotification) {
+      applyConfigToUI();
+      if (notify) {
         showToast('Pengaturan berhasil disimpan!', 'success');
       }
-    }
-
-    function useCurrentGpsForGor() {
-      if (currentGPS.lat === null || currentGPS.lng === null) {
-        showToast('Koordinat GPS Anda belum terbaca. Pastikan GPS HP aktif lalu coba lagi.', 'error');
-        refreshGPS();
-        return;
-      }
-      document.getElementById('cfgLat').value = currentGPS.lat.toFixed(6);
-      document.getElementById('cfgLng').value = currentGPS.lng.toFixed(6);
-      saveSettings(true);
-      showToast('Titik pusat GOR diperbarui ke lokasi Anda saat ini!', 'success');
     }
 
     function resetDefaultGor() {
@@ -1483,10 +913,32 @@ function getOrCreateSubFolder_(parentFolder, subName) {
       saveSettings(true);
     }
 
+    function useCurrentGpsForGor() {
+      if (currentGPS.lat === null || currentGPS.lng === null) {
+        showToast('Titik GPS HP Anda belum ditemukan. Tekan Refresh GPS terlebih dahulu.', 'warning');
+        return;
+      }
+      document.getElementById('cfgLat').value = currentGPS.lat.toFixed(6);
+      document.getElementById('cfgLng').value = currentGPS.lng.toFixed(6);
+      saveSettings(true);
+    }
+
+    function unlockAdmin() {
+      const inputPin = document.getElementById('inputAdminPin').value.trim();
+      if (inputPin === appConfig.adminPin) {
+        document.getElementById('adminLockScreen').classList.add('hidden');
+        document.getElementById('adminPanelContent').classList.remove('hidden');
+        document.getElementById('inputAdminPin').value = '';
+        showToast('Akses Admin dibuka.', 'success');
+      } else {
+        showToast('PIN Admin salah! Coba lagi.', 'error');
+      }
+    }
+
     function changeAdminPin() {
       const newPin = document.getElementById('cfgNewPin').value.trim();
       if (newPin.length < 4) {
-        showToast('PIN baru minimal 4 karakter/angka.', 'error');
+        showToast('PIN baru minimal 4 digit angka.', 'warning');
         return;
       }
       appConfig.adminPin = newPin;
@@ -1496,9 +948,9 @@ function getOrCreateSubFolder_(parentFolder, subName) {
     }
 
     function copyAppsScriptCode() {
-      const textarea = document.getElementById('appsScriptCodeBox');
-      textarea.select();
-      textarea.setSelectionRange(0, 99999);
+      const box = document.getElementById('appsScriptCodeBox');
+      box.select();
+      box.setSelectionRange(0, 99999);
       try {
         document.execCommand('copy');
         showToast('Kode Google Apps Script berhasil disalin!', 'success');
@@ -1508,37 +960,633 @@ function getOrCreateSubFolder_(parentFolder, subName) {
     }
 
     // =========================================================================
-    // 9. HELPER UI (CUSTOM TOAST NOTIFICATION & XSS ESCAPE)
+    // 4. GPS GEOFENCING ENGINE (DETEKSI AREA GOR)
     // =========================================================================
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
+    function startGPSTracking() {
+      if (!('geolocation' in navigator)) {
+        currentGPS.error = 'Browser tidak mendukung GPS';
+        evaluateGeofenceStatus();
+        return;
+      }
 
-      const colors = {
-        success: 'bg-emerald-950/95 border-emerald-500 text-emerald-200',
-        error: 'bg-crimson-950/95 border-crimson-500 text-crimson-200',
-        warning: 'bg-amber-950/95 border-amber-500 text-amber-200',
-        info: 'bg-slate-900/95 border-sky-500 text-sky-200'
+      refreshGPS();
+
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+      }
+
+      watchId = navigator.geolocation.watchPosition(
+        (pos) => handlePositionSuccess(pos),
+        (err) => handlePositionError(err),
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+      );
+    }
+
+    function refreshGPS() {
+      const icon = document.getElementById('refreshGpsIcon');
+      if (icon) icon.classList.add('animate-spin');
+
+      if (!('geolocation' in navigator)) {
+        if (icon) icon.classList.remove('animate-spin');
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (icon) icon.classList.remove('animate-spin');
+          handlePositionSuccess(pos);
+        },
+        (err) => {
+          if (icon) icon.classList.remove('animate-spin');
+          handlePositionError(err);
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      );
+    }
+
+    function handlePositionSuccess(pos) {
+      currentGPS.lat = pos.coords.latitude;
+      currentGPS.lng = pos.coords.longitude;
+      currentGPS.accuracy = Math.round(pos.coords.accuracy || 0);
+      currentGPS.error = null;
+      evaluateGeofenceStatus();
+    }
+
+    function handlePositionError(err) {
+      let msg = 'Gagal mengambil GPS';
+      if (err.code === 1) msg = 'Izin lokasi ditolak';
+      else if (err.code === 2) msg = 'Sinyal GPS lemah';
+      else if (err.code === 3) msg = 'Waktu pencarian GPS habis';
+
+      currentGPS.error = msg;
+      evaluateGeofenceStatus();
+    }
+
+    function evaluateGeofenceStatus() {
+      const banner = document.getElementById('geofenceStatusBanner');
+      const dot = document.getElementById('geofenceDot');
+      const statusText = document.getElementById('geofenceStatusText');
+      const distPill = document.getElementById('geofenceDistancePill');
+      const telDist = document.getElementById('telemetryDistance');
+      const telAcc = document.getElementById('telemetryAccuracy');
+      const telCoords = document.getElementById('telemetryCoords');
+      const errEl = document.getElementById('gpsErrorMsg');
+
+      const lockAlert = document.getElementById('submitLockAlert');
+      const lockReason = document.getElementById('submitLockReason');
+      const btnSubmit = document.getElementById('btnSubmitAbsen');
+      const btnText = document.getElementById('btnSubmitText');
+
+      const pulseRing = document.getElementById('gpsPulseRing');
+      const iconBg = document.getElementById('gpsIconBg');
+
+      errEl.textContent = currentGPS.error ? currentGPS.error : '';
+
+      // Jika Mode Simulasi aktif, anggap pengguna berada di dalam GOR (jarak 12m)
+      if (appConfig.simulationMode) {
+        const simLat = currentGPS.lat !== null ? currentGPS.lat : appConfig.gorLat;
+        const simLng = currentGPS.lng !== null ? currentGPS.lng : appConfig.gorLng;
+        currentGPS.distance = 12;
+        currentGPS.isInsideGor = true;
+
+        telDist.textContent = '12 meter (Simulasi)';
+        telAcc.textContent = currentGPS.accuracy ? `±${currentGPS.accuracy} m` : '±5 m';
+        telCoords.textContent = `Lat: ${simLat.toFixed(5)}, Lng: ${simLng.toFixed(5)}`;
+        distPill.textContent = '12 m';
+
+        banner.className = 'mt-3 px-3.5 py-2.5 rounded-xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-between gap-2';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-purple-400 shrink-0';
+        statusText.className = 'text-xs font-extrabold tracking-wide text-purple-200';
+        statusText.textContent = 'SIMULASI AKTIF — DI DALAM AREA GOR';
+
+        pulseRing.className = 'absolute inset-0 rounded-full bg-purple-500/30 pulse-ring';
+        iconBg.className = 'relative w-9 h-9 rounded-full bg-purple-500/20 border border-purple-500/50 flex items-center justify-center text-purple-300';
+
+        lockAlert.classList.add('hidden');
+        btnSubmit.disabled = false;
+        btnText.textContent = 'Kirim Presensi Latihan';
+        return;
+      }
+
+      // Evaluasi GPS asli
+      if (currentGPS.lat !== null && currentGPS.lng !== null) {
+        const dist = calculateDistanceMeters(
+          currentGPS.lat,
+          currentGPS.lng,
+          appConfig.gorLat,
+          appConfig.gorLng
+        );
+        currentGPS.distance = dist;
+        currentGPS.isInsideGor = dist <= appConfig.radiusMeter;
+
+        telDist.textContent = `${dist} meter`;
+        telAcc.textContent = `±${currentGPS.accuracy} m`;
+        telCoords.textContent = `Lat: ${currentGPS.lat.toFixed(5)}, Lng: ${currentGPS.lng.toFixed(5)}`;
+        distPill.textContent = `${dist} m`;
+
+        if (currentGPS.isInsideGor) {
+          banner.className = 'mt-3 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-between gap-2';
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+          statusText.className = 'text-xs font-extrabold tracking-wide text-emerald-300';
+          statusText.textContent = 'TERVERIFIKASI — ANDA BERADA DI AREA GOR';
+
+          pulseRing.className = 'absolute inset-0 rounded-full bg-emerald-500/30 pulse-ring';
+          iconBg.className = 'relative w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-500/50 flex items-center justify-center text-emerald-400';
+
+          lockAlert.classList.add('hidden');
+          btnSubmit.disabled = false;
+          btnText.textContent = 'Kirim Presensi Latihan';
+        } else {
+          banner.className = 'mt-3 px-3.5 py-2.5 rounded-xl bg-crimson-600/20 border border-crimson-500/40 flex items-center justify-between gap-2';
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-crimson-500 shrink-0';
+          statusText.className = 'text-xs font-extrabold tracking-wide text-crimson-300';
+          statusText.textContent = 'DI LUAR AREA GOR — PRESENSI DIKUNCI';
+
+          pulseRing.className = 'absolute inset-0 rounded-full bg-crimson-500/30 pulse-ring';
+          iconBg.className = 'relative w-9 h-9 rounded-full bg-crimson-500/20 border border-crimson-500/50 flex items-center justify-center text-crimson-400';
+
+          lockAlert.classList.remove('hidden');
+          lockReason.textContent = `Jarak Anda ${dist} meter dari ${appConfig.gorName} (maksimal ${appConfig.radiusMeter} meter). Mendekatlah ke area GOR lalu tekan Refresh GPS.`;
+          btnSubmit.disabled = true;
+          btnText.textContent = `🔒 Di Luar Radius GOR (${dist}m)`;
+        }
+      } else {
+        // Belum mendapatkan titik koordinat
+        currentGPS.isInsideGor = false;
+        banner.className = 'mt-3 px-3.5 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-between gap-2';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping shrink-0';
+        statusText.className = 'text-xs font-extrabold tracking-wide text-amber-300';
+        statusText.textContent = currentGPS.error ? 'GPS BELUM AKTIF / DITOLAK' : 'MENDETEKSI LOKASI GPS ANDA...';
+        distPill.textContent = '-- m';
+
+        lockAlert.classList.remove('hidden');
+        lockReason.textContent = 'Pastikan GPS/Lokasi pada HP Android aktif dan izinkan akses lokasi pada browser.';
+        btnSubmit.disabled = true;
+        btnText.textContent = '🔒 Menunggu Lokasi Area GOR...';
+      }
+    }
+
+    // =========================================================================
+    // 5. DROPDOWN DINAMIS SECTION & INSTRUMEN
+    // =========================================================================
+    function handleSectionChange() {
+      const sectionSelect = document.getElementById('inputSection');
+      const instrumenSelect = document.getElementById('inputInstrumen');
+      const headerTarget = document.getElementById('headerSheetTarget');
+      const hintSheet = document.getElementById('hintSheetName');
+
+      const selectedSection = sectionSelect.value;
+      headerTarget.textContent = selectedSection || 'Pilih Section';
+      hintSheet.textContent = selectedSection || 'Section';
+
+      instrumenSelect.innerHTML = '';
+      if (!selectedSection || !SECTION_INSTRUMENTS[selectedSection]) {
+        instrumenSelect.disabled = true;
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = '-- Pilih Section Dulu --';
+        instrumenSelect.appendChild(opt);
+        return;
+      }
+
+      instrumenSelect.disabled = false;
+      const defaultOpt = document.createElement('option');
+      defaultOpt.value = '';
+      defaultOpt.disabled = true;
+      defaultOpt.selected = true;
+      defaultOpt.textContent = '-- Pilih Instrumen / Peran --';
+      instrumenSelect.appendChild(defaultOpt);
+
+      SECTION_INSTRUMENTS[selectedSection].forEach((inst) => {
+        const opt = document.createElement('option');
+        opt.value = inst;
+        opt.textContent = inst;
+        instrumenSelect.appendChild(opt);
+      });
+    }
+
+    // =========================================================================
+    // 6. KAMERA ANDROID & KOMPRESI FOTO OTOMATIS (CANVAS)
+    // =========================================================================
+    function handlePhotoSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        showToast('File yang dipilih harus berupa foto/gambar.', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const MAX_DIM = 960;
+          let targetW = img.width;
+          let targetH = img.height;
+
+          if (targetW > MAX_DIM || targetH > MAX_DIM) {
+            if (targetW > targetH) {
+              targetH = Math.round((targetH * MAX_DIM) / targetW);
+              targetW = MAX_DIM;
+            } else {
+              targetW = Math.round((targetW * MAX_DIM) / targetH);
+              targetH = MAX_DIM;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+
+          // Tambahkan watermark timestamp & koordinat tipis di pojok bawah foto
+          ctx.fillStyle = 'rgba(7, 11, 20, 0.72)';
+          ctx.fillRect(0, targetH - 28, targetW, 28);
+          ctx.fillStyle = '#FBBF24';
+          ctx.font = 'bold 12px monospace';
+          const stampText = `BARABAS DC • ${getTodayDateString()} ${getCurrentTimeString()} WIB`;
+          ctx.fillText(stampText, 10, targetH - 10);
+
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          const approximateKB = Math.round((compressedDataUrl.length * 3) / 4 / 1024);
+
+          compressedPhotoData = {
+            base64: compressedDataUrl,
+            mime: 'image/jpeg',
+            sizeKB: approximateKB,
+            width: targetW,
+            height: targetH
+          };
+
+          document.getElementById('cameraDropzone').classList.add('hidden');
+          document.getElementById('photoPreviewBox').classList.remove('hidden');
+          document.getElementById('photoPreviewImg').src = compressedDataUrl;
+          document.getElementById('photoDimensions').textContent = `(${targetW}×${targetH}px)`;
+
+          const sizeBadge = document.getElementById('photoSizeBadge');
+          sizeBadge.textContent = `${approximateKB} KB`;
+          sizeBadge.classList.remove('hidden');
+
+          showToast(`Foto berhasil diambil & dikompresi (${approximateKB} KB).`, 'success');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // =========================================================================
+    // 7. SUBMIT PRESENSI REAL-TIME KE GOOGLE SHEETS & RIWAYAT LOKAL
+    // =========================================================================
+    function getAttendanceLogs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.LOGS);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        console.error('Gagal membaca riwayat:', e);
+        return [];
+      }
+    }
+
+    function saveAttendanceLog(record) {
+      const logs = getAttendanceLogs();
+      logs.unshift(record);
+      // Simpan maksimal 100 entri terakhir agar memori lokal tetap ringan
+      if (logs.length > 100) logs.length = 100;
+      try {
+        localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(logs));
+      } catch (e) {
+        // Jika kuota penuh karena base64 foto, simpan versi tanpa thumbnail besar
+        const lightRecord = { ...record, photoThumb: '' };
+        logs[0] = lightRecord;
+        localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(logs));
+      }
+      updateRiwayatBadge();
+    }
+
+    function updateRiwayatBadge() {
+      const logs = getAttendanceLogs();
+      const badge = document.getElementById('riwayatBadgeCount');
+      if (!badge) return;
+      if (logs.length > 0) {
+        badge.textContent = logs.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    async function handleFormSubmit(event) {
+      event.preventDefault();
+
+      if (!currentGPS.isInsideGor && !appConfig.simulationMode) {
+        showToast('Anda berada di luar area radius GOR!', 'error');
+        return;
+      }
+
+      const tanggal = document.getElementById('inputTanggal').value;
+      const nim = document.getElementById('inputNim').value.trim();
+      const nama = document.getElementById('inputNama').value.trim();
+      const section = document.getElementById('inputSection').value;
+      const instrumen = document.getElementById('inputInstrumen').value;
+      const statusEl = document.querySelector('input[name="statusKehadiran"]:checked');
+      const status = statusEl ? statusEl.value : 'Hadir';
+      const keterangan = document.getElementById('inputKeterangan').value.trim() || '-';
+
+      if (!tanggal || !nim || !nama || !section || !instrumen) {
+        showToast('Harap lengkapi semua kolom wajib bertanda (*).', 'warning');
+        return;
+      }
+
+      if (!compressedPhotoData) {
+        showToast('Silakan ambil foto bukti latihan terlebih dahulu!', 'warning');
+        return;
+      }
+
+      const btnSubmit = document.getElementById('btnSubmitAbsen');
+      const spinner = document.getElementById('submitSpinner');
+      const btnText = document.getElementById('btnSubmitText');
+
+      btnSubmit.disabled = true;
+      spinner.classList.remove('hidden');
+      btnText.textContent = 'Mengirim Presensi...';
+
+      const waktuSubmit = getCurrentTimeString();
+      const latUsed = currentGPS.lat !== null ? currentGPS.lat : appConfig.gorLat;
+      const lngUsed = currentGPS.lng !== null ? currentGPS.lng : appConfig.gorLng;
+      const koordinatStr = `${latUsed.toFixed(6)}, ${lngUsed.toFixed(6)}`;
+      const jarakStr = String(currentGPS.distance !== null ? currentGPS.distance : 12);
+
+      const payload = {
+        tanggal,
+        waktuSubmit,
+        nim,
+        nama,
+        section,
+        instrumen,
+        status,
+        koordinat: koordinatStr,
+        jarak: jarakStr,
+        photoBase64: compressedPhotoData.base64,
+        photoMime: compressedPhotoData.mime,
+        keterangan
       };
 
-      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold flex items-center justify-between gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
-      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      let cloudSynced = false;
+      let syncNote = 'Tersimpan di perangkat lokal (URL Google Sheets belum diisi di Pengaturan).';
 
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(-8px)';
-        setTimeout(() => toast.remove(), 300);
-      }, 3200);
+      if (appConfig.scriptUrl) {
+        try {
+          await fetch(appConfig.scriptUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8'
+            },
+            body: JSON.stringify(payload)
+          });
+          cloudSynced = true;
+          syncNote = `Data & foto telah dikirim ke Google Sheets tab "${section}" secara real-time.`;
+        } catch (err) {
+          console.error('Error kirim ke Google Sheets:', err);
+          syncNote = 'Gagal terhubung ke internet/Sheets, namun data sudah diamankan di Riwayat HP.';
+        }
+      }
+
+      const localRecord = {
+        id: Date.now(),
+        tanggal,
+        waktuSubmit,
+        nim,
+        nama,
+        section,
+        instrumen,
+        status,
+        koordinat: koordinatStr,
+        jarak: jarakStr,
+        linkFoto: cloudSynced ? 'Terunggah ke Google Drive' : 'Tersimpan Lokal',
+        photoThumb: compressedPhotoData.base64,
+        keterangan,
+        synced: cloudSynced
+      };
+
+      saveAttendanceLog(localRecord);
+
+      // Tampilkan modal sukses
+      document.getElementById('modalTitle').textContent = cloudSynced
+        ? 'Terkirim ke Google Sheets!'
+        : 'Presensi Tersimpan!';
+      document.getElementById('modalSubtitle').textContent = syncNote;
+      document.getElementById('modalDetailNama').textContent = `${nama} (${nim})`;
+      document.getElementById('modalDetailSheet').textContent = `${section} • ${instrumen}`;
+      document.getElementById('modalDetailJarak').textContent = `${jarakStr} meter dari GOR`;
+      document.getElementById('successModal').classList.remove('hidden');
+
+      // Reset form sebagian (pertahankan tanggal)
+      document.getElementById('inputNim').value = '';
+      document.getElementById('inputNama').value = '';
+      document.getElementById('inputKeterangan').value = '';
+      document.getElementById('inputFoto').value = '';
+      compressedPhotoData = null;
+      document.getElementById('photoPreviewBox').classList.add('hidden');
+      document.getElementById('cameraDropzone').classList.remove('hidden');
+      document.getElementById('photoSizeBadge').classList.add('hidden');
+
+      spinner.classList.add('hidden');
+      evaluateGeofenceStatus();
+      renderRiwayat();
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function closeSuccessModal() {
+      document.getElementById('successModal').classList.add('hidden');
     }
+
+    // =========================================================================
+    // 8. RIWAYAT PRESENSI, FILTER & EKSPOR EXCEL (.CSV)
+    // =========================================================================
+    function setSectionFilter(sec) {
+      activeSectionFilter = sec;
+      const buttons = document.querySelectorAll('.sec-filter-btn');
+      buttons.forEach((btn) => {
+        if (btn.getAttribute('data-sec') === sec) {
+          btn.className = 'sec-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-gold-500 text-navy-950 shrink-0 transition';
+        } else {
+          btn.className = 'sec-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-navy-950 border border-slate-700 text-slate-300 hover:border-slate-500 shrink-0 transition';
+        }
+      });
+      renderRiwayat();
+    }
+
+    function resetFilterRiwayat() {
+      document.getElementById('filterRiwayatTanggal').value = '';
+      setSectionFilter('Semua');
+    }
+
+    function renderRiwayat() {
+      const container = document.getElementById('riwayatList');
+      if (!container) return;
+
+      const filterDate = document.getElementById('filterRiwayatTanggal').value;
+      const logs = getAttendanceLogs();
+
+      const filtered = logs.filter((item) => {
+        const matchDate = !filterDate || item.tanggal === filterDate;
+        const matchSec = activeSectionFilter === 'Semua' || item.section === activeSectionFilter;
+        return matchDate && matchSec;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-navy-900 border border-slate-800 p-8 text-center">
+            <p class="text-sm font-bold text-slate-300">Belum ada data presensi</p>
+            <p class="text-xs text-slate-500 mt-1">Data presensi yang Anda kirim akan muncul di halaman ini.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const statusBadges = {
+        'Hadir': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+        'Terlambat': 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+        'Izin': 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+        'Alpa': 'bg-crimson-500/20 text-crimson-300 border-crimson-500/40'
+      };
+
+      container.innerHTML = filtered.map((item) => {
+        const badgeCls = statusBadges[item.status] || statusBadges['Hadir'];
+        const thumbHtml = item.photoThumb
+          ? `<img src="${item.photoThumb}" alt="Foto ${item.nama}" class="w-16 h-16 rounded-xl object-cover border border-slate-700 shrink-0" />`
+          : `<div class="w-16 h-16 rounded-xl bg-navy-950 border border-slate-800 flex items-center justify-center text-slate-500 text-xs shrink-0">Foto</div>`;
+
+        return `
+          <div class="rounded-2xl bg-navy-900 border border-slate-800 p-3.5 shadow-md flex items-start gap-3">
+            ${thumbHtml}
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-sm font-extrabold text-white truncate">${item.nama}</h4>
+                <span class="px-2 py-0.5 rounded-lg border text-[10px] font-bold shrink-0 ${badgeCls}">${item.status}</span>
+              </div>
+              <p class="text-xs text-gold-400 font-semibold mt-0.5 truncate">${item.section} • ${item.instrumen}</p>
+              <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-slate-400">
+                <span>NIM: ${item.nim}</span>
+                <span>📅 ${item.tanggal}</span>
+                <span>⏰ ${item.waktuSubmit}</span>
+                <span>📍 ${item.jarak}m</span>
+              </div>
+              ${item.keterangan && item.keterangan !== '-' ? `<p class="text-[11px] text-slate-400 mt-1 italic">"${item.keterangan}"</p>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exportToExcelCSV() {
+      const logs = getAttendanceLogs();
+      if (logs.length === 0) {
+        showToast('Belum ada data riwayat untuk diekspor.', 'warning');
+        return;
+      }
+
+      const headers = [
+        'No',
+        'Tanggal',
+        'Waktu Submit',
+        'NIM',
+        'Nama Lengkap',
+        'Section',
+        'Instrumen / Peran',
+        'Status Kehadiran',
+        'Koordinat GPS',
+        'Jarak dari GOR (m)',
+        'Link Foto Bukti',
+        'Keterangan'
+      ];
+
+      const escapeCsv = (val) => `"${String(val ?? '-').replace(/"/g, '""')}"`;
+
+      const rows = logs.map((item, idx) => [
+        idx + 1,
+        item.tanggal,
+        item.waktuSubmit,
+        item.nim,
+        item.nama,
+        item.section,
+        item.instrumen,
+        item.status,
+        item.koordinat,
+        item.jarak,
+        item.linkFoto || '-',
+        item.keterangan || '-'
+      ].map(escapeCsv).join(','));
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Absensi_Barabas_Drum_Corps_${getTodayDateString()}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast('File Excel (.csv) berhasil diunduh!', 'success');
+    }
+
+    // =========================================================================
+    // 9. NAVIGASI TAB & INISIALISASI APLIKASI (WINDOW ONLOAD)
+    // =========================================================================
+    function switchTab(tabName) {
+      const tabs = ['absen', 'riwayat', 'pengaturan'];
+      tabs.forEach((t) => {
+        const secEl = document.getElementById(`tab-${t}`);
+        const navEl = document.getElementById(`nav-${t}`);
+        if (!secEl || !navEl) return;
+
+        if (t === tabName) {
+          secEl.classList.remove('hidden');
+          navEl.classList.remove('text-slate-400', 'border-transparent');
+          navEl.classList.add('text-gold-400', 'border-gold-400');
+        } else {
+          secEl.classList.add('hidden');
+          navEl.classList.remove('text-gold-400', 'border-gold-400');
+          navEl.classList.add('text-slate-400', 'border-transparent');
+        }
+      });
+
+      if (tabName === 'riwayat') {
+        renderRiwayat();
+      }
+    }
+
+    window.onload = function () {
+      // Set tanggal latihan hari ini
+      const inputTanggal = document.getElementById('inputTanggal');
+      if (inputTanggal) {
+        inputTanggal.value = getTodayDateString();
+      }
+
+      // Isi kotak kode Google Apps Script
+      const scriptBox = document.getElementById('appsScriptCodeBox');
+      if (scriptBox) {
+        scriptBox.value = APPS_SCRIPT_TEMPLATE;
+      }
+
+      // Pasang event listener form & dropdown
+      document.getElementById('inputSection').addEventListener('change', handleSectionChange);
+      document.getElementById('inputFoto').addEventListener('change', handlePhotoSelected);
+      document.getElementById('attendanceForm').addEventListener('submit', handleFormSubmit);
+
+      // Muat konfigurasi, jalankan jam real-time, perbarui riwayat, dan aktifkan GPS
+      loadConfig();
+      updateLiveClock();
+      setInterval(updateLiveClock, 1000);
+      updateRiwayatBadge();
+      renderRiwayat();
+      startGPSTracking();
+    };
   </script>
 </body>
 </html>

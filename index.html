@@ -590,7 +590,7 @@
     };
 
     // Tempel URL Web App Google Apps Script (/exec) di bawah ini agar SEMUA HP anggota otomatis terhubung ke Sheets
-    const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxWfj0KPk4nkwAH-K46-uHQKv8p5hvyvY-ay8IxQm-jn-pt-UECmir2lHQtIKFVA-1mrg/exec';
+    const DEFAULT_SCRIPT_URL = '';
 
     // Default koordinat GOR Politeknik Negeri Jember
     let appConfig = {
@@ -1537,22 +1537,45 @@ function doGet(e) {
 
         if (result && result.status === 'success' && Array.isArray(result.records)) {
           const existingLogs = getAttendanceLogs();
-          const mergedMap = new Map();
+          const photoCacheMap = new Map();
 
-          // Masukkan data lokal terlebih dahulu agar preview foto perangkat tetap terjaga
+          // Normalisasi format tanggal/jam lama agar tetap cocok dengan preview foto lokal
+          const normalizeDate = (v) => {
+            const s = String(v || '-').trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+            const parsed = new Date(s);
+            if (!Number.isNaN(parsed.getTime())) {
+              const y = parsed.getFullYear();
+              const m = String(parsed.getMonth() + 1).padStart(2, '0');
+              const d = String(parsed.getDate()).padStart(2, '0');
+              return `${y}-${m}-${d}`;
+            }
+            return s;
+          };
+
+          const normalizeTime = (v) => {
+            const s = String(v || '-').trim();
+            const match = s.match(/(\d{2}:\d{2}:\d{2})/);
+            return match ? match[1] : s;
+          };
+
           existingLogs.forEach((item) => {
-            const key = `${item.tanggal}_${item.nim}_${item.section}_${item.waktuSubmit}`;
-            mergedMap.set(key, item);
+            if (item.photoPreview) {
+              const normKey = `${normalizeDate(item.tanggal)}_${item.nim}_${item.section}_${normalizeTime(item.waktuSubmit)}`;
+              photoCacheMap.set(normKey, item.photoPreview);
+            }
           });
 
-          // Gabungkan data dari Google Sheets (hasil input dari laptop maupun HP lain)
-          result.records.forEach((cloudItem, idx) => {
-            const key = `${cloudItem.tanggal}_${cloudItem.nim}_${cloudItem.section}_${cloudItem.waktuSubmit}`;
-            const localMatch = mergedMap.get(key);
-            mergedMap.set(key, {
-              id: localMatch ? localMatch.id : Date.now() + idx,
-              tanggal: cloudItem.tanggal,
-              waktuSubmit: cloudItem.waktuSubmit,
+          // Jadikan data dari Google Sheets sebagai acuan utama agar jumlah sama di semua perangkat
+          const cloudRecords = result.records.map((cloudItem, idx) => {
+            const normTgl = normalizeDate(cloudItem.tanggal);
+            const normWkt = normalizeTime(cloudItem.waktuSubmit);
+            const normKey = `${normTgl}_${cloudItem.nim}_${cloudItem.section}_${normWkt}`;
+
+            return {
+              id: Date.now() + idx,
+              tanggal: normTgl,
+              waktuSubmit: normWkt,
               nim: cloudItem.nim,
               nama: cloudItem.nama,
               section: cloudItem.section,
@@ -1561,13 +1584,16 @@ function doGet(e) {
               koordinat: cloudItem.koordinat,
               jarak: cloudItem.jarak,
               linkFoto: cloudItem.linkFoto,
-              photoPreview: localMatch ? localMatch.photoPreview : '',
+              photoPreview: photoCacheMap.get(normKey) || '',
               keterangan: cloudItem.keterangan,
               synced: true
-            });
+            };
           });
 
-          const mergedList = Array.from(mergedMap.values()).sort((a, b) => {
+          // Pertahankan hanya data lokal yang belum terkirim ke server (offline)
+          const unsyncedLocal = existingLogs.filter((item) => item.synced === false);
+
+          const mergedList = [...unsyncedLocal, ...cloudRecords].sort((a, b) => {
             const dtA = `${a.tanggal} ${a.waktuSubmit}`;
             const dtB = `${b.tanggal} ${b.waktuSubmit}`;
             return dtB.localeCompare(dtA);
@@ -1578,7 +1604,7 @@ function doGet(e) {
           renderRiwayat();
 
           if (showNotification) {
-            showToast(`Berhasil sinkron ${result.records.length} data dari Google Sheets!`, 'success');
+            showToast(`Berhasil sinkron ${cloudRecords.length} data dari Google Sheets!`, 'success');
           }
         } else if (showNotification) {
           showToast('Respons Google Sheets belum sesuai. Pastikan Apps Script sudah di-Deploy versi terbaru.', 'warning');

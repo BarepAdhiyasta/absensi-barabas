@@ -3,48 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0F172A" />
-  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0F172A" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Sistem Presensi Latihan Barabas Drum Corps Politeknik Negeri Jember" />
   <title>Absensi Latihan — BARABAS DRUM CORPS</title>
-  <link id="dynamicManifest" rel="manifest" href="manifest.json" />
-  <link id="dynamicAppIcon" rel="icon" type="image/png" href="./logo.png?v=2" />
-  <link id="dynamicAppleIcon" rel="apple-touch-icon" href="./logo.png?v=2" />
 
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <!-- PWA Manifest & Ikon Aplikasi -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./logo.png?v=2" />
+  <link rel="apple-touch-icon" href="./logo.png?v=2" />
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- SheetJS (XLSX) CDN untuk Ekspor Excel Multi-Tab (.xlsx) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
           colors: {
             navy: {
               950: '#070B14',
               900: '#0F172A',
-              800: '#1E293B',
-              700: '#334155',
+              800: '#1E293B'
             },
             crimson: {
-              500: '#EF4444',
               600: '#DC2626',
-              700: '#B91C1C',
-            },
-            gold: {
-              400: '#FBBF24',
-              500: '#F59E0B',
+              700: '#B91C1C'
             }
           }
         }
@@ -52,139 +37,120 @@
     };
   </script>
 
+  <!-- SheetJS (XLSX) untuk Ekspor Excel 4 Tab -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+
   <style>
-    /* Custom scrollbar & touch optimizations for Android */
-    * {
-      -webkit-tap-highlight-color: transparent;
-    }
-    body {
-      background-color: #070B14;
-      background-image:
-        radial-gradient(circle at 15% 10%, rgba(220, 38, 38, 0.14), transparent 35%),
-        radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.10), transparent 35%);
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
-    /* Penyesuaian Light Mode agar kontras dan nyaman dibaca di bawah terik matahari */
-    html:not(.dark) body {
-      background-color: #F1F5F9;
-      background-image:
-        radial-gradient(circle at 15% 10%, rgba(220, 38, 38, 0.08), transparent 35%),
-        radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.08), transparent 35%);
-      color: #0F172A;
-    }
-    html:not(.dark) header,
-    html:not(.dark) nav {
-      background-color: rgba(255, 255, 255, 0.94);
-      border-color: #E2E8F0;
-    }
-    html:not(.dark) .bg-navy-900\/90,
-    html:not(.dark) .bg-navy-900\/70 {
-      background-color: rgba(255, 255, 255, 0.96);
-      border-color: #E2E8F0;
-    }
-    html:not(.dark) .bg-navy-900 {
-      background-color: #FFFFFF;
-    }
-    html:not(.dark) .bg-slate-800\/90,
-    html:not(.dark) .bg-slate-800\/80,
-    html:not(.dark) .bg-slate-800\/70,
-    html:not(.dark) .bg-slate-800\/50,
-    html:not(.dark) .bg-slate-800 {
-      background-color: #F8FAFC;
-      border-color: #CBD5E1;
-      color: #0F172A;
-    }
-    html:not(.dark) .text-white {
-      color: #0F172A;
-    }
-    html:not(.dark) .text-slate-100,
-    html:not(.dark) .text-slate-200,
-    html:not(.dark) .text-slate-300 {
-      color: #1E293B;
-    }
-    html:not(.dark) .text-slate-400 {
-      color: #475569;
-    }
-    html:not(.dark) .border-slate-800,
-    html:not(.dark) .border-slate-800\/80,
-    html:not(.dark) .border-slate-700 {
-      border-color: #E2E8F0;
-    }
-    html:not(.dark) #toastContainer > div {
-      background-color: #FFFFFF;
-      color: #0F172A;
-      border-color: #94A3B8;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
-    }
-    @keyframes pulse-ring {
-      0% { transform: scale(0.85); opacity: 0.9; }
-      70% { transform: scale(1.6); opacity: 0; }
-      100% { transform: scale(1.6); opacity: 0; }
-    }
-    .pulse-dot::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: 9999px;
-      background-color: inherit;
-      animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
-    }
+    /* Sembunyikan scrollbar horizontal pada filter section */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
     .no-scrollbar {
-        -ms-overflow-style: none;
-        scrollbar-width: none;
-      }
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
 
-      html:not(.dark) .text-amber-300,
-      html:not(.dark) .text-amber-400 {
-        color: #92400E !important;
-      }
+    /* Penyesuaian Warna Light Mode (saat class 'dark' tidak aktif pada <html>) */
+    html:not(.dark) body {
+      background-color: #F1F5F9 !important;
+      color: #0F172A !important;
+    }
+    html:not(.dark) header,
+    html:not(.dark) nav {
+      background-color: rgba(255, 255, 255, 0.94) !important;
+      border-color: #CBD5E1 !important;
+    }
+    html:not(.dark) .bg-navy-950 {
+      background-color: #F8FAFC !important;
+    }
+    html:not(.dark) .bg-navy-900,
+    html:not(.dark) .bg-navy-900\/90,
+    html:not(.dark) .bg-navy-900\/80 {
+      background-color: #FFFFFF !important;
+    }
+    html:not(.dark) .bg-slate-800,
+    html:not(.dark) .bg-slate-800\/90,
+    html:not(.dark) .bg-slate-800\/60,
+    html:not(.dark) .bg-slate-900\/60 {
+      background-color: #E2E8F0 !important;
+    }
+    html:not(.dark) .border-slate-800,
+    html:not(.dark) .border-slate-800\/80,
+    html:not(.dark) .border-slate-700,
+    html:not(.dark) .border-slate-700\/80 {
+      border-color: #CBD5E1 !important;
+    }
+    html:not(.dark) .text-slate-100,
+    html:not(.dark) .text-slate-200,
+    html:not(.dark) .text-white {
+      color: #0F172A !important;
+    }
+    html:not(.dark) .text-slate-300 {
+      color: #334155 !important;
+    }
+    html:not(.dark) .text-slate-400 {
+      color: #475569 !important;
+    }
+    html:not(.dark) .text-amber-300,
+    html:not(.dark) .text-amber-400 {
+      color: #92400E !important;
+    }
+    html:not(.dark) .text-emerald-400 {
+      color: #047857 !important;
+    }
+    /* Pertahankan teks putih pada tombol berwarna cerah di Light Mode */
+    html:not(.dark) button.bg-crimson-600,
+    html:not(.dark) button.bg-crimson-600 *,
+    html:not(.dark) button.bg-sky-600,
+    html:not(.dark) button.bg-sky-600 *,
+    html:not(.dark) button.bg-emerald-600,
+    html:not(.dark) button.bg-emerald-600 *,
+    html:not(.dark) .bg-crimson-600.text-white {
+      color: #FFFFFF !important;
+    }
 
-      /* Pastikan teks di dalam notifikasi toast selalu putih bersih */
-      #toast-box,
-      #toast-box *,
-      html:not(.dark) #toast-box,
-      html:not(.dark) #toast-box * {
-        color: #FFFFFF !important;
-      }
-    </style>
+    /* Pastikan teks di dalam notifikasi toast selalu putih bersih di semua mode */
+    #toast-box,
+    #toast-box *,
+    html:not(.dark) #toast-box,
+    html:not(.dark) #toast-box * {
+      color: #FFFFFF !important;
+    }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between bg-navy-950 text-slate-100 font-sans selection:bg-crimson-600 selection:text-white">
 
-  <!-- Toast Notification Container (Pengganti alert()) -->
+  <!-- Toast Notification Container -->
   <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Top Sticky Header -->
   <header class="sticky top-0 z-30 bg-navy-900/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-3">
-        <!-- Emblem Barabas Drum Corps -->
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Logo Barabas Drum Corps -->
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-crimson-600 to-amber-500 p-[2px] shadow-lg shadow-crimson-600/20 shrink-0">
           <div class="w-full h-full bg-navy-900 rounded-[10px] overflow-hidden flex items-center justify-center">
             <img id="headerLogoImg" src="./logo.png?v=2" alt="Logo Barabas"
               onerror="this.style.display='none'; document.getElementById('headerLogoFallback').classList.remove('hidden');"
               class="w-full h-full object-cover" />
-            <svg id="headerLogoFallback" class="hidden w-6 h-6 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="8" />
-              <path stroke-linecap="round" d="M8 12h8M12 8v8" />
+            <svg id="headerLogoFallback" class="w-6 h-6 text-amber-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" />
             </svg>
           </div>
         </div>
-        <div>
+        <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white uppercase">Barabas Drum Corps</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold bg-crimson-600/20 text-crimson-400 border border-crimson-500/30 rounded-md">POLIJE</span>
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">BARABAS DRUM CORPS</h1>
+            <span class="px-1.5 py-0.5 text-[9px] font-bold uppercase rounded bg-crimson-600/20 text-crimson-500 border border-crimson-600/30 shrink-0">POLIJE</span>
           </div>
-          <p class="text-[11px] text-slate-400 font-medium">Sistem Presensi Latihan • 4 Tab Section</p>
+          <p class="text-[11px] text-slate-400 truncate">Sistem Presensi Latihan • 4 Tab Section</p>
         </div>
       </div>
 
-      <!-- Tombol Dark/Light Mode, Live Clock & Target Tab Badge -->
+      <!-- Tombol Dark/Light Mode, Jam WIB & Badge Target Tab -->
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" id="themeToggleBtn" onclick="toggleThemeMode()" title="Ganti Dark / Light Mode"
-          class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-amber-400 border border-slate-700/80 transition shrink-0">
+          class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-amber-400 border border-slate-700/80 transition">
           <!-- Ikon Matahari (tampil saat Dark Mode aktif) -->
           <svg id="themeSunIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -196,8 +162,8 @@
         </button>
 
         <div class="text-right shrink-0">
-          <div id="liveClock" class="font-mono text-xs sm:text-sm font-bold text-amber-400">00:00:00</div>
-          <div id="activeSheetBadge" class="text-[10px] font-mono text-slate-400 bg-slate-800/90 px-2 py-0.5 rounded-md border border-slate-700/70 mt-0.5">
+          <div id="liveClock" class="font-mono text-xs sm:text-sm font-bold text-amber-400">00:00:00 WIB</div>
+          <div id="activeSheetBadge" class="text-[10px] font-mono text-slate-400 bg-slate-800/90 px-2 py-0.5 rounded-md border border-slate-700/80 inline-block mt-0.5">
             Tab: <span class="text-emerald-400 font-semibold" id="headerTargetSection">Brass</span>
           </div>
         </div>
@@ -205,124 +171,88 @@
     </div>
   </header>
 
-  <!-- Banner Install Aplikasi Android (PWA) -->
-  <div id="installAppBanner" class="hidden max-w-lg mx-auto w-full px-4 pt-3">
-    <div class="rounded-2xl bg-gradient-to-r from-crimson-700/90 via-crimson-600/90 to-amber-600/90 border border-amber-400/40 p-3.5 shadow-xl flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-navy-950/80 flex items-center justify-center text-amber-400 shrink-0 font-extrabold text-xs">
-          APK
-        </div>
-        <div class="min-w-0">
-          <div class="text-xs font-extrabold text-white truncate">Pasang di Layar Utama Android</div>
-          <div class="text-[11px] text-amber-100/90 truncate">Buka cepat seperti aplikasi Android tanpa browser</div>
-        </div>
+  <!-- Main Content Container -->
+  <main class="max-w-lg mx-auto w-full px-4 pt-4 pb-24 flex-1 space-y-4">
+
+    <!-- Banner Install Aplikasi Android (muncul jika browser mendukung) -->
+    <div id="pwaInstallBanner" class="hidden rounded-2xl bg-gradient-to-r from-crimson-700 to-amber-600 p-3.5 shadow-lg flex items-center justify-between gap-3">
+      <div class="text-white">
+        <p class="text-xs font-bold">Pasang Aplikasi di Layar Utama HP</p>
+        <p class="text-[11px] opacity-90">Akses presensi lebih cepat tanpa membuka browser.</p>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" onclick="triggerInstallPWA()"
-          class="rounded-xl bg-white hover:bg-amber-50 active:scale-95 px-3 py-2 text-xs font-extrabold text-slate-950 shadow transition">
-          Install
-        </button>
-        <button type="button" onclick="dismissInstallBanner()" title="Tutup"
-          class="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-black/20 transition">
-          ✕
-        </button>
-      </div>
+      <button type="button" id="pwaInstallBtn" class="px-3.5 py-2 rounded-xl bg-white text-slate-900 font-bold text-xs shrink-0 active:scale-95 transition">
+        Install
+      </button>
     </div>
-  </div>
 
-  <!-- Main Content Area -->
-  <main class="flex-1 w-full max-w-lg mx-auto px-4 pt-4 pb-24">
+    <!-- ==================== TAB 1: PRESENSI ==================== -->
+    <section id="tab-presensi" class="space-y-4">
 
-    <!-- ==================== TAB 1: FORM PRESENSI ==================== -->
-    <section id="tabPresensi" class="space-y-4">
-
-      <!-- GPS Geofencing Status Card -->
-      <div id="gpsCard" class="rounded-2xl bg-navy-900/90 border border-slate-800 p-4 shadow-xl transition-all duration-300">
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex items-start gap-3">
-            <div class="relative mt-1 flex h-3 w-3 shrink-0">
-              <span id="gpsPulseDot" class="pulse-dot relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
-            </div>
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <h2 id="gpsStatusTitle" class="text-xs sm:text-sm font-bold text-amber-400">Mendeteksi Lokasi GPS...</h2>
-                <span id="simModeBadge" class="hidden px-2 py-0.5 text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 rounded-full">SIMULASI GOR</span>
-              </div>
-              <p id="gpsStatusDesc" class="text-xs text-slate-400 mt-0.5 leading-relaxed">
-                Pastikan GPS Android aktif & berada di area GOR untuk membuka tombol kirim presensi.
-              </p>
-              <div class="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-300">
-                <span class="bg-slate-800/90 px-2 py-1 rounded-lg border border-slate-700/70">
-                  Jarak: <strong id="gpsDistanceText" class="text-white">-- m</strong>
-                </span>
-                <span class="bg-slate-800/90 px-2 py-1 rounded-lg border border-slate-700/70">
-                  Batas GOR: <strong id="gpsRadiusText" class="text-amber-400">150 m</strong>
-                </span>
-                <span id="gpsCoordsText" class="bg-slate-800/90 px-2 py-1 rounded-lg border border-slate-700/70 text-slate-400">
-                  -, -
-                </span>
-              </div>
-            </div>
+      <!-- Kartu Status GPS -->
+      <div class="rounded-2xl bg-navy-900 border border-slate-800 p-4 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" id="gpsStatusDot"></span>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Lokasi Latihan (GPS)</h2>
           </div>
-
-          <button type="button" onclick="refreshGPS()" title="Perbarui GPS" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 transition shrink-0">
-            <svg id="gpsRefreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <button type="button" onclick="refreshGPS()" class="text-xs font-semibold text-amber-400 hover:underline flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
+            Perbarui GPS
           </button>
+        </div>
+        <div class="flex items-center justify-between text-xs bg-slate-800/60 rounded-xl p-3 border border-slate-700/80">
+          <div>
+            <p id="gpsStatusText" class="font-semibold text-slate-100">Mendeteksi koordinat...</p>
+            <p id="gpsCoordText" class="text-[11px] font-mono text-slate-400 mt-0.5">-</p>
+          </div>
+          <div class="text-right">
+            <span id="gpsDistanceBadge" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-800 text-amber-400 border border-slate-700">
+              -- m
+            </span>
+          </div>
         </div>
       </div>
 
-      <!-- Form Absensi Card -->
-      <form id="attendanceForm" class="rounded-2xl bg-navy-900/90 border border-slate-800 p-4 sm:p-5 shadow-xl space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-          <div>
-            <h2 class="text-base font-bold text-white">Form Kehadiran Latihan</h2>
-            <p class="text-xs text-slate-400">Otomatis masuk ke halaman section masing-masing</p>
-          </div>
-          <span id="connectionStatusPill" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-            Mode Lokal
-          </span>
-        </div>
-
-        <!-- Tanggal Latihan -->
+      <!-- Form Presensi Latihan -->
+      <form id="attendanceForm" onsubmit="handleFormSubmit(event)" class="rounded-2xl bg-navy-900 border border-slate-800 p-4 shadow-sm space-y-4">
         <div>
-          <label for="inputTanggal" class="block text-xs font-semibold text-slate-300 mb-1.5">Tanggal Latihan</label>
-          <input type="date" id="inputTanggal" required
-            class="w-full rounded-xl bg-slate-800/90 border border-slate-700 px-3.5 py-3 text-sm text-white font-mono focus:outline-none focus:border-crimson-500 focus:ring-2 focus:ring-crimson-500/20 transition" />
+          <h2 class="text-base font-bold text-white">Form Presensi Anggota</h2>
+          <p class="text-xs text-slate-400">Data otomatis masuk ke tab section masing-masing di Google Sheets.</p>
         </div>
 
-        <!-- NIM & Nama Lengkap -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label for="inputNim" class="block text-xs font-semibold text-slate-300 mb-1.5">NIM / ID Anggota <span class="text-crimson-500">*</span></label>
-            <input type="text" id="inputNim" inputmode="numeric" placeholder="Contoh: E41230123" required
-              class="w-full rounded-xl bg-slate-800/90 border border-slate-700 px-3.5 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-crimson-500 focus:ring-2 focus:ring-crimson-500/20 transition" />
-          </div>
-          <div>
-            <label for="inputNama" class="block text-xs font-semibold text-slate-300 mb-1.5">Nama Lengkap <span class="text-crimson-500">*</span></label>
-            <input type="text" id="inputNama" placeholder="Nama lengkap anggota" required
-              class="w-full rounded-xl bg-slate-800/90 border border-slate-700 px-3.5 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-crimson-500 focus:ring-2 focus:ring-crimson-500/20 transition" />
-          </div>
+        <!-- NIM -->
+        <div>
+          <label for="inputNim" class="block text-xs font-semibold text-slate-300 mb-1.5">NIM / Nomor Anggota <span class="text-crimson-500">*</span></label>
+          <input type="text" inputmode="numeric" pattern="[0-9]*" id="inputNim" required placeholder="Contoh: 41230123"
+            class="w-full rounded-xl bg-slate-800/60 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 transition" />
         </div>
 
-        <!-- Section (4 Section Utama) & Instrumen -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <!-- Nama Lengkap -->
+        <div>
+          <label for="inputNama" class="block text-xs font-semibold text-slate-300 mb-1.5">Nama Lengkap <span class="text-crimson-500">*</span></label>
+          <input type="text" id="inputNama" required placeholder="Masukkan nama lengkap"
+            class="w-full rounded-xl bg-slate-800/60 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 transition" />
+        </div>
+
+        <!-- Section & Instrumen -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="inputSection" class="block text-xs font-semibold text-slate-300 mb-1.5">Section (Halaman Sheet) <span class="text-crimson-500">*</span></label>
-            <select id="inputSection" required
-              class="w-full rounded-xl bg-slate-800/90 border border-slate-700 px-3.5 py-3 text-sm text-white focus:outline-none focus:border-crimson-500 focus:ring-2 focus:ring-crimson-500/20 transition">
+            <label for="inputSection" class="block text-xs font-semibold text-slate-300 mb-1.5">Section (Tab Sheet) <span class="text-crimson-500">*</span></label>
+            <select id="inputSection" onchange="onSectionChange()"
+              class="w-full rounded-xl bg-slate-800/60 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400 transition">
               <option value="Brass">Brass</option>
               <option value="Battery">Battery</option>
               <option value="Pit">Pit</option>
               <option value="Color Guard">Color Guard</option>
             </select>
           </div>
+
           <div>
             <label for="inputInstrumen" class="block text-xs font-semibold text-slate-300 mb-1.5">Instrumen / Peran <span class="text-crimson-500">*</span></label>
-            <select id="inputInstrumen" required
-              class="w-full rounded-xl bg-slate-800/90 border border-slate-700 px-3.5 py-3 text-sm text-white focus:outline-none focus:border-crimson-500 focus:ring-2 focus:ring-crimson-500/20 transition">
-              <!-- Diisi otomatis oleh JavaScript sesuai Section -->
+            <select id="inputInstrumen"
+              class="w-full rounded-xl bg-slate-800/60 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400 transition">
             </select>
           </div>
         </div>
@@ -332,715 +262,422 @@
           <label class="block text-xs font-semibold text-slate-300 mb-1.5">Status Kehadiran <span class="text-crimson-500">*</span></label>
           <div class="grid grid-cols-4 gap-2">
             <label class="cursor-pointer">
-              <input type="radio" name="statusKehadiran" value="Hadir" class="peer sr-only" checked onchange="handleStatusChange()" />
-              <div class="rounded-xl border border-slate-700 bg-slate-800/80 py-2.5 text-center text-xs font-bold text-slate-300 peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500 peer-checked:text-emerald-300 transition">
+              <input type="radio" name="statusKehadiran" value="Hadir" checked class="peer sr-only" />
+              <div class="text-center py-2.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/60 text-slate-300 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-500 transition">
                 Hadir
               </div>
             </label>
             <label class="cursor-pointer">
-              <input type="radio" name="statusKehadiran" value="Terlambat" class="peer sr-only" onchange="handleStatusChange()" />
-              <div class="rounded-xl border border-slate-700 bg-slate-800/80 py-2.5 text-center text-xs font-bold text-slate-300 peer-checked:bg-amber-500/20 peer-checked:border-amber-500 peer-checked:text-amber-300 transition">
+              <input type="radio" name="statusKehadiran" value="Terlambat" class="peer sr-only" />
+              <div class="text-center py-2.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/60 text-slate-300 peer-checked:bg-amber-600 peer-checked:text-white peer-checked:border-amber-500 transition">
                 Terlambat
               </div>
             </label>
             <label class="cursor-pointer">
-              <input type="radio" name="statusKehadiran" value="Izin" class="peer sr-only" onchange="handleStatusChange()" />
-              <div class="rounded-xl border border-slate-700 bg-slate-800/80 py-2.5 text-center text-xs font-bold text-slate-300 peer-checked:bg-sky-500/20 peer-checked:border-sky-500 peer-checked:text-sky-300 transition">
+              <input type="radio" name="statusKehadiran" value="Izin" class="peer sr-only" />
+              <div class="text-center py-2.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/60 text-slate-300 peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-500 transition">
                 Izin
               </div>
             </label>
             <label class="cursor-pointer">
-              <input type="radio" name="statusKehadiran" value="Sakit" class="peer sr-only" onchange="handleStatusChange()" />
-              <div class="rounded-xl border border-slate-700 bg-slate-800/80 py-2.5 text-center text-xs font-bold text-slate-300 peer-checked:bg-rose-500/20 peer-checked:border-rose-500 peer-checked:text-rose-300 transition">
+              <input type="radio" name="statusKehadiran" value="Sakit" class="peer sr-only" />
+              <div class="text-center py-2.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/60 text-slate-300 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-500 transition">
                 Sakit
               </div>
             </label>
           </div>
-          <p id="statusHint" class="text-[11px] text-slate-400 mt-1.5">
-            Wajib berada dalam radius area GOR & mengunggah foto bukti latihan.
-          </p>
         </div>
 
-        <!-- Upload / Kamera Foto Bukti Latihan (Android Optimized) -->
+        <!-- Foto Bukti Latihan -->
         <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-semibold text-slate-300">
-              Foto Bukti Kehadiran <span id="fotoRequiredBadge" class="text-crimson-500">*</span>
-            </label>
-            <span id="photoSizeBadge" class="hidden text-[11px] font-mono text-emerald-400">Terkompresi</span>
-          </div>
-
-          <input type="file" id="inputFoto" accept="image/*" capture="user" class="hidden" />
-
-          <div id="photoDropZone" onclick="document.getElementById('inputFoto').click()"
-            class="cursor-pointer rounded-2xl border-2 border-dashed border-slate-700 hover:border-crimson-500/70 bg-slate-800/50 p-4 text-center transition active:scale-[0.99]">
-            <div id="photoPlaceholder" class="flex flex-col items-center justify-center py-3">
-              <div class="w-12 h-12 rounded-2xl bg-crimson-600/15 border border-crimson-500/30 flex items-center justify-center text-crimson-400 mb-2">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                  <circle cx="12" cy="13" r="3" />
-                </svg>
-              </div>
-              <p class="text-xs sm:text-sm font-bold text-white">Ketuk untuk Buka Kamera / Pilih Foto</p>
-              <p class="text-[11px] text-slate-400 mt-0.5">Selfie di area GOR atau foto surat keterangan (otomatis dikompresi)</p>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Foto Bukti Kehadiran (Kamera / Galeri)</label>
+          <div class="rounded-xl border border-dashed border-slate-700 bg-slate-800/60 p-3 text-center">
+            <input type="file" id="inputPhoto" accept="image/*" capture="environment" onchange="handlePhotoSelected(event)" class="hidden" />
+            <div id="photoPreviewWrapper" class="hidden mb-2.5 relative inline-block">
+              <img id="photoPreviewImg" src="" alt="Preview Foto" class="max-h-44 rounded-xl border border-slate-700 mx-auto object-cover" />
+              <button type="button" onclick="clearSelectedPhoto()" class="mt-2 text-xs text-crimson-500 font-semibold hover:underline">
+                Hapus Foto
+              </button>
             </div>
-
-            <div id="photoPreviewWrapper" class="hidden relative">
-              <img id="photoPreviewImg" src="" alt="Preview Bukti Kehadiran" class="w-full max-h-56 object-cover rounded-xl border border-slate-700 mx-auto" />
-              <div class="mt-2 flex items-center justify-center gap-2">
-                <span class="px-3 py-1 rounded-lg bg-slate-900/90 text-xs font-semibold text-amber-400 border border-slate-700">
-                  Ketuk untuk Ganti Foto
-                </span>
-              </div>
-            </div>
+            <button type="button" onclick="document.getElementById('inputPhoto').click()"
+              class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center justify-center gap-2 transition">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              Ambil / Pilih Foto Bukti
+            </button>
           </div>
         </div>
 
         <!-- Keterangan Tambahan -->
         <div>
-          <label for="inputKeterangan" class="block text-xs font-semibold text-slate-300 mb-1.5">Keterangan Tambahan</label>
-          <textarea id="inputKeterangan" rows="2" placeholder="Contoh: Hadir tepat waktu / Alasan terlambat atau izin..."
-            class="w-full rounded-xl bg-slate-800/90 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-crimson-500 focus:ring-2 focus:ring-crimson-500/20 transition"></textarea>
+          <label for="inputKeterangan" class="block text-xs font-semibold text-slate-300 mb-1.5">Keterangan (Opsional)</label>
+          <input type="text" id="inputKeterangan" placeholder="Contoh: Hadir tepat waktu / Alasan izin"
+            class="w-full rounded-xl bg-slate-800/60 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 transition" />
         </div>
 
-        <!-- Submit Button -->
-        <button type="submit" id="submitBtn"
-          class="w-full rounded-2xl bg-gradient-to-r from-crimson-600 to-crimson-700 hover:from-crimson-500 hover:to-crimson-600 disabled:from-slate-700 disabled:to-slate-800 disabled:text-slate-400 disabled:cursor-not-allowed py-3.5 px-4 text-sm font-extrabold text-white shadow-lg shadow-crimson-600/25 active:scale-[0.98] transition flex items-center justify-center gap-2">
-          <svg id="submitIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <!-- Tombol Submit -->
+        <button type="submit" id="submitAttendanceBtn"
+          class="w-full py-3.5 px-4 rounded-xl bg-crimson-600 hover:bg-crimson-700 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-crimson-600/25 flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
           </svg>
-          <span id="submitBtnText">Kirim Presensi Latihan</span>
+          Kirim Presensi
         </button>
       </form>
     </section>
 
-    <!-- ==================== TAB 2: RIWAYAT & EKSPOR EXCEL ==================== -->
-    <section id="tabRiwayat" class="hidden space-y-4">
-      <div class="rounded-2xl bg-navy-900/90 border border-slate-800 p-4 shadow-xl space-y-3.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold text-white">Riwayat Presensi (Lokal & Sheets)</h2>
-            <p class="text-xs text-slate-400">Sinkron data lintas perangkat (Laptop & HP) dari Google Sheets</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="syncFromGoogleSheets(true)"
-              class="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 px-3 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-sky-600/20 transition">
-              <svg id="syncSheetsIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-              <span>Sinkron Sheets</span>
-            </button>
-            <button type="button" onclick="exportToExcelMultiTab()"
-              class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 px-3 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-emerald-600/20 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-              </svg>
-              <span>Ekspor Excel (.xlsx • 4 Tab)</span>
-            </button>
-          </div>
+    <!-- ==================== TAB 2: RIWAYAT ==================== -->
+    <section id="tab-riwayat" class="hidden space-y-4">
+      <div class="rounded-2xl bg-navy-900 border border-slate-800 p-4 shadow-sm space-y-3.5">
+        <div>
+          <h2 class="text-base font-bold text-white">Riwayat Presensi (Lokal &amp; Sheets)</h2>
+          <p class="text-xs text-slate-400">Sinkron data lintas perangkat (Laptop &amp; HP) dari Google Sheets</p>
         </div>
 
-        <!-- Ringkasan Angka -->
+        <!-- Tombol Sinkron Sheets & Ekspor Excel 4 Tab -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="syncSheetsBtn" onclick="syncFromGoogleSheets()"
+            class="py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-95 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Sinkron Sheets</span>
+          </button>
+
+          <button type="button" onclick="exportToExcel()"
+            class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Ekspor Excel (.xlsx • 4 Tab)</span>
+          </button>
+        </div>
+
+        <!-- 4 Kartu Statistik Ringkasan -->
         <div class="grid grid-cols-4 gap-2 text-center">
-          <div class="rounded-xl bg-slate-800/80 border border-slate-700/70 p-2">
-            <div id="statTotal" class="text-base font-extrabold text-white">0</div>
+          <div class="rounded-xl bg-slate-800/60 border border-slate-700/80 p-2.5">
+            <div id="statTotal" class="text-lg font-extrabold text-white">0</div>
             <div class="text-[10px] text-slate-400">Total</div>
           </div>
-          <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-2">
-            <div id="statHadir" class="text-base font-extrabold text-emerald-400">0</div>
-            <div class="text-[10px] text-emerald-300/80">Hadir</div>
+          <div class="rounded-xl bg-emerald-950/30 border border-emerald-700/40 p-2.5">
+            <div id="statHadir" class="text-lg font-extrabold text-emerald-400">0</div>
+            <div class="text-[10px] text-slate-400">Hadir</div>
           </div>
-          <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-2">
-            <div id="statTerlambat" class="text-base font-extrabold text-amber-400">0</div>
-            <div class="text-[10px] text-amber-300/80">Terlambat</div>
+          <div class="rounded-xl bg-amber-950/30 border border-amber-700/40 p-2.5">
+            <div id="statTerlambat" class="text-lg font-extrabold text-amber-400">0</div>
+            <div class="text-[10px] text-slate-400">Terlambat</div>
           </div>
-          <div class="rounded-xl bg-sky-500/10 border border-sky-500/30 p-2">
-            <div id="statIzin" class="text-base font-extrabold text-sky-400">0</div>
-            <div class="text-[10px] text-sky-300/80">Izin/Sakit</div>
+          <div class="rounded-xl bg-sky-950/30 border border-sky-700/40 p-2.5">
+            <div id="statIzinSakit" class="text-lg font-extrabold text-sky-400">0</div>
+            <div class="text-[10px] text-slate-400">Izin/Sakit</div>
           </div>
         </div>
 
-        <!-- Filter Tanggal & Section -->
-        <div class="space-y-2.5 pt-1 border-t border-slate-800/80">
-          <div class="flex items-center gap-2">
-            <input type="date" id="filterTanggal" onchange="renderRiwayat()"
-              class="flex-1 rounded-xl bg-slate-800/90 border border-slate-700 px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-crimson-500" />
-            <button type="button" onclick="resetDateFilter()"
-              class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 text-xs font-bold text-slate-300 transition">
-              Semua Tanggal
-            </button>
-          </div>
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-            <button type="button" data-sec-filter="ALL" onclick="setSectionFilter('ALL')"
-              class="sec-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-crimson-600 text-white shrink-0 transition">
-              Semua
-            </button>
-            <button type="button" data-sec-filter="Brass" onclick="setSectionFilter('Brass')"
-              class="sec-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0 transition">
-              Brass
-            </button>
-            <button type="button" data-sec-filter="Battery" onclick="setSectionFilter('Battery')"
-              class="sec-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0 transition">
-              Battery
-            </button>
-            <button type="button" data-sec-filter="Pit" onclick="setSectionFilter('Pit')"
-              class="sec-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0 transition">
-              Pit
-            </button>
-            <button type="button" data-sec-filter="Color Guard" onclick="setSectionFilter('Color Guard')"
-              class="sec-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0 transition">
-              Color Guard
-            </button>
-          </div>
+        <!-- Filter Tanggal -->
+        <div class="flex items-center gap-2">
+          <select id="filterDateSelect" onchange="renderRiwayat()"
+            class="flex-1 rounded-xl bg-slate-800/60 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+            <option value="ALL">Semua Tanggal</option>
+          </select>
+          <button type="button" onclick="resetHistoryFilters()"
+            class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 shrink-0">
+            Semua Tanggal
+          </button>
         </div>
-      </div>
 
-      <!-- List Riwayat -->
-      <div id="riwayatList" class="space-y-3"></div>
-    </section>
-
-    <!-- ==================== TAB 3: PENGATURAN ADMIN ==================== -->
-    <section id="tabPengaturan" class="hidden space-y-4">
-
-      <!-- Lock Screen PIN Pengaturan -->
-      <div id="adminLockBox" class="rounded-2xl bg-navy-900/90 border border-slate-800 p-6 shadow-xl text-center space-y-4">
-        <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
-        </div>
-        <div>
-          <h2 class="text-base font-bold text-white">Pengaturan Pengurus / Pelatih</h2>
-          <p class="text-xs text-slate-400 mt-1">Masukkan PIN Pengurus untuk mengatur koordinat GOR & Google Sheets (Default: <span class="font-mono text-amber-400">1234</span>)</p>
-        </div>
-        <div class="max-w-xs mx-auto flex gap-2">
-          <input type="password" id="adminPinInput" inputmode="numeric" maxlength="6" placeholder="PIN (1234)"
-            class="flex-1 rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5 text-center font-mono text-sm text-white focus:outline-none focus:border-amber-400" />
-          <button type="button" onclick="unlockAdmin()"
-            class="rounded-xl bg-amber-500 hover:bg-amber-400 px-4 py-2.5 text-xs font-extrabold text-slate-950 transition">
-            Buka
+        <!-- Filter Pill Section -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="sectionFilterGroup">
+          <button type="button" onclick="setSectionFilter('Semua')" data-sec="Semua"
+            class="sec-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-crimson-600 text-white shrink-0 transition">
+            Semua
+          </button>
+          <button type="button" onclick="setSectionFilter('Brass')" data-sec="Brass"
+            class="sec-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 shrink-0 transition">
+            Brass
+          </button>
+          <button type="button" onclick="setSectionFilter('Battery')" data-sec="Battery"
+            class="sec-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 shrink-0 transition">
+            Battery
+          </button>
+          <button type="button" onclick="setSectionFilter('Pit')" data-sec="Pit"
+            class="sec-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 shrink-0 transition">
+            Pit
+          </button>
+          <button type="button" onclick="setSectionFilter('Color Guard')" data-sec="Color Guard"
+            class="sec-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 shrink-0 transition">
+            Color Guard
           </button>
         </div>
       </div>
 
-      <!-- Panel Pengaturan (Terbuka setelah PIN benar) -->
-      <div id="adminSettingsPanel" class="hidden space-y-4">
+      <!-- Daftar Kartu Riwayat Presensi -->
+      <div id="riwayatList" class="space-y-3"></div>
+    </section>
 
-        <!-- 1. Integrasi Google Sheets Real-Time -->
-        <div class="rounded-2xl bg-navy-900/90 border border-slate-800 p-4 shadow-xl space-y-3">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2">
-            <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-extrabold">1</span>
-            Koneksi Google Sheets Real-Time
-          </h3>
-          <div>
-            <label for="cfgScriptUrl" class="block text-xs font-semibold text-slate-300 mb-1">Google Apps Script Web App URL</label>
-            <input type="url" id="cfgScriptUrl" placeholder="https://script.google.com/macros/s/.../exec"
-              class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
-            <p class="text-[11px] text-slate-400 mt-1">Setiap absen otomatis masuk ke tab section masing-masing (Brass, Battery, Pit, Color Guard).</p>
-          </div>
+    <!-- ==================== TAB 3: PENGATURAN ==================== -->
+    <section id="tab-pengaturan" class="hidden space-y-4">
+      <!-- Pengaturan URL Google Apps Script -->
+      <div class="rounded-2xl bg-navy-900 border border-slate-800 p-4 shadow-sm space-y-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Koneksi Google Sheets</h2>
+          <p class="text-xs text-slate-400">Masukkan URL Web App Google Apps Script (`.../exec`).</p>
         </div>
-
-        <!-- 2. Lokasi Geofencing GOR -->
-        <div class="rounded-2xl bg-navy-900/90 border border-slate-800 p-4 shadow-xl space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-white flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-crimson-500/20 text-crimson-400 flex items-center justify-center text-xs font-extrabold">2</span>
-              Titik Koordinat Area GOR
-            </h3>
-            <button type="button" onclick="useCurrentLocationAsGOR()"
-              class="rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1.5 text-[11px] font-bold text-amber-400 transition">
-              Gunakan GPS Saat Ini
-            </button>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label for="cfgGorLat" class="block text-[11px] font-semibold text-slate-400 mb-1">Latitude GOR</label>
-              <input type="number" step="any" id="cfgGorLat"
-                class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-xs font-mono text-white" />
-            </div>
-            <div>
-              <label for="cfgGorLng" class="block text-[11px] font-semibold text-slate-400 mb-1">Longitude GOR</label>
-              <input type="number" step="any" id="cfgGorLng"
-                class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-xs font-mono text-white" />
-            </div>
-          </div>
-
-          <div>
-            <label for="cfgGorRadius" class="block text-[11px] font-semibold text-slate-400 mb-1">Radius Toleransi Area GOR (Meter)</label>
-            <input type="number" id="cfgGorRadius" min="10" max="5000"
-              class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-xs font-mono text-white" />
-          </div>
-
-          <!-- Toggle Mode Simulasi -->
-          <div class="flex items-center justify-between rounded-xl bg-indigo-500/10 border border-indigo-500/30 p-3">
-            <div>
-              <div class="text-xs font-bold text-indigo-300">Mode Simulasi Area GOR</div>
-              <div class="text-[11px] text-slate-400">Aktifkan untuk uji coba absen dari luar GOR</div>
-            </div>
-            <label class="relative inline-flex items-center cursor-pointer">
-              <input type="checkbox" id="cfgSimMode" class="sr-only peer" />
-              <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-500"></div>
-            </label>
-          </div>
+        <div>
+          <label for="settingScriptUrl" class="block text-xs font-semibold text-slate-300 mb-1">URL Web App Apps Script</label>
+          <input type="url" id="settingScriptUrl" placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full rounded-xl bg-slate-800/60 border border-slate-700 px-3.5 py-2.5 text-xs font-mono text-white placeholder-slate-400 focus:outline-none focus:border-amber-400" />
         </div>
-
-        <!-- 3. Ubah PIN Pengurus -->
-        <div class="rounded-2xl bg-navy-900/90 border border-slate-800 p-4 shadow-xl space-y-2.5">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2">
-            <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs font-extrabold">3</span>
-            Keamanan PIN Pengaturan
-          </h3>
-          <input type="text" id="cfgAdminPin" inputmode="numeric" maxlength="6" placeholder="PIN Baru (4-6 angka)"
-            class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-xs font-mono text-white" />
-        </div>
-
-        <button type="button" onclick="saveSettings()"
-          class="w-full rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-amber-500/20 active:scale-[0.98] transition">
-          Simpan Semua Pengaturan
+        <button type="button" onclick="saveScriptSettings()"
+          class="w-full py-2.5 px-4 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-xs transition">
+          Simpan URL Apps Script
         </button>
+      </div>
 
-        <!-- 4. Kode Backend Google Apps Script -->
-        <div class="rounded-2xl bg-navy-900/90 border border-slate-800 p-4 shadow-xl space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-white flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center text-xs font-extrabold">4</span>
-              Kode Backend Google Apps Script
-            </h3>
-            <button type="button" onclick="copyAppsScriptCode()"
-              class="rounded-lg bg-sky-600 hover:bg-sky-500 px-3 py-1.5 text-xs font-bold text-white transition">
-              Salin Kode
-            </button>
+      <!-- Pengaturan Titik Koordinat Latihan -->
+      <div class="rounded-2xl bg-navy-900 border border-slate-800 p-4 shadow-sm space-y-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Titik Lokasi Latihan (GOR Polije)</h2>
+          <p class="text-xs text-slate-400">Acuan perhitungan jarak kehadiran anggota dalam meter.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="settingLat" class="block text-xs font-semibold text-slate-300 mb-1">Latitude</label>
+            <input type="text" id="settingLat"
+              class="w-full rounded-xl bg-slate-800/60 border border-slate-700 px-3 py-2 text-xs font-mono text-white" />
           </div>
-          <p class="text-[11px] text-slate-400">
-            Tempel ke <strong>Ekstensi &gt; Apps Script</strong> di Google Sheets Anda, lalu <strong>Terapkan (Deploy)</strong> sebagai <em>Aplikasi Web</em> (Akses: <strong>Siapa saja</strong>).
-          </p>
-          <textarea id="appsScriptCodeBox" readonly rows="8"
-            class="w-full rounded-xl bg-slate-950 border border-slate-800 p-3 text-[11px] font-mono text-emerald-400 focus:outline-none"></textarea>
+          <div>
+            <label for="settingLng" class="block text-xs font-semibold text-slate-300 mb-1">Longitude</label>
+            <input type="text" id="settingLng"
+              class="w-full rounded-xl bg-slate-800/60 border border-slate-700 px-3 py-2 text-xs font-mono text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="useCurrentLocationAsTarget()"
+            class="py-2.5 px-3 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-amber-400">
+            Pakai GPS Sekarang
+          </button>
+          <button type="button" onclick="saveLocationSettings()"
+            class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs">
+            Simpan Koordinat
+          </button>
         </div>
       </div>
+
+      <!-- Reset Cache Lokal -->
+      <div class="rounded-2xl bg-navy-900 border border-slate-800 p-4 shadow-sm space-y-2.5">
+        <h2 class="text-sm font-bold text-white">Manajemen Cache Lokal Perangkat</h2>
+        <p class="text-xs text-slate-400">Menghapus riwayat lokal di HP/Laptop ini saja (data di Google Sheets tetap aman).</p>
+        <button type="button" id="clearLocalCacheBtn" onclick="handleClearLocalCache()"
+          class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-crimson-700 border border-slate-700 text-xs font-bold text-crimson-500 hover:text-white transition">
+          Bersihkan Cache Riwayat Lokal
+        </button>
+      </div>
     </section>
+
   </main>
 
-  <!-- Bottom Navigation Bar (Android App Feel) -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-navy-900/95 backdrop-blur-md border-t border-slate-800 px-4 py-2">
+  <!-- Bottom Sticky Navigation Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-navy-900/95 backdrop-blur-md border-t border-slate-800/80 px-3 py-2">
     <div class="max-w-lg mx-auto grid grid-cols-3 gap-2">
-      <button type="button" onclick="switchTab('presensi')" id="navPresensi"
-        class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-crimson-600/15 text-crimson-400 border border-crimson-500/30 transition">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <button type="button" onclick="switchTab('presensi')" id="nav-presensi"
+        class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-crimson-600/15 border border-crimson-600/40 text-white transition">
+        <svg class="w-5 h-5 mb-0.5 text-crimson-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
         </svg>
         <span class="text-[11px] font-bold">Presensi</span>
       </button>
 
-      <button type="button" onclick="switchTab('riwayat')" id="navRiwayat"
-        class="relative flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 border border-transparent transition">
-        <span id="riwayatBadge" class="hidden absolute top-1 right-6 px-1.5 py-0.2 text-[10px] font-extrabold bg-emerald-500 text-slate-950 rounded-full">0</span>
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-        </svg>
-        <span class="text-[11px] font-bold">Riwayat</span>
+      <button type="button" onclick="switchTab('riwayat')" id="nav-riwayat"
+        class="nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
+        <div class="relative">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span id="navRiwayatBadge" class="absolute -top-1.5 -right-3 px-1.5 py-0.2 text-[10px] font-extrabold rounded-full bg-emerald-500 text-slate-950">0</span>
+        </div>
+        <span class="text-[11px] font-semibold">Riwayat</span>
       </button>
 
-      <button type="button" onclick="switchTab('pengaturan')" id="navPengaturan"
-        class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 border border-transparent transition">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <button type="button" onclick="switchTab('pengaturan')" id="nav-pengaturan"
+        class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-          <circle cx="12" cy="12" r="3" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
-        <span class="text-[11px] font-bold">Pengaturan</span>
+        <span class="text-[11px] font-semibold">Pengaturan</span>
       </button>
     </div>
   </nav>
 
   <script>
-    // ==================== PWA MANIFEST & SERVICE WORKER (ANDROID APP) ====================
-    let deferredInstallPrompt = null;
+    // =========================================================================
+    // 1. KONFIGURASI DEFAULT & STATE GLOBAL
+    // =========================================================================
+    // Opsional: Tempel URL Web App Apps Script Anda di bawah agar otomatis aktif di semua HP
+    const DEFAULT_SCRIPT_URL = '';
 
-    function setupAndroidPWA() {
-      // Gunakan file gambar ./logo.png di folder proyek dengan versi agar tidak tertahan cache browser
-      const customIconUrl = './logo.png?v=2';
-
-      const iconEl = document.getElementById('dynamicAppIcon');
-      const appleEl = document.getElementById('dynamicAppleIcon');
-      const headerImgEl = document.getElementById('headerLogoImg');
-      if (iconEl) iconEl.href = customIconUrl;
-      if (appleEl) appleEl.href = customIconUrl;
-      if (headerImgEl && !headerImgEl.src.includes('?v=2')) headerImgEl.src = customIconUrl;
-
-      // Buat Web App Manifest dinamis agar Android mengenalinya sebagai aplikasi standalone
-      const manifestObj = {
-        name: 'Absensi Barabas Drum Corps',
-        short_name: 'Absen Barabas',
-        description: 'Aplikasi Presensi Latihan Barabas Drum Corps Politeknik Negeri Jember',
-        start_url: window.location.href.split('#')[0],
-        scope: './',
-        display: 'standalone',
-        orientation: 'portrait',
-        background_color: '#070B14',
-        theme_color: '#0F172A',
-        icons: [
-          {
-            src: customIconUrl,
-            sizes: '192x192',
-            type: 'image/png',
-            purpose: 'any maskable'
-          },
-          {
-            src: customIconUrl,
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'any maskable'
-          }
-        ]
-      };
-
-      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-      const manifestUrl = URL.createObjectURL(manifestBlob);
-      const manifestEl = document.getElementById('dynamicManifest');
-      if (manifestEl) manifestEl.href = manifestUrl;
-
-      // Daftarkan Service Worker ringan agar memenuhi syarat instalasi aplikasi Android
-      if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      }
-
-      // Tangkap event instalasi Chrome Android
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-        if (!isStandalone) {
-          document.getElementById('installAppBanner')?.classList.remove('hidden');
-        }
-      });
-
-      window.addEventListener('appinstalled', () => {
-        deferredInstallPrompt = null;
-        document.getElementById('installAppBanner')?.classList.add('hidden');
-        showToast('Aplikasi Absen Barabas berhasil terpasang di HP Android!', 'success');
-      });
-    }
-
-    async function triggerInstallPWA() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const { outcome } = await deferredInstallPrompt.userChoice;
-        if (outcome === 'accepted') {
-          document.getElementById('installAppBanner')?.classList.add('hidden');
-        }
-        deferredInstallPrompt = null;
-      } else {
-        showToast('Ketuk ikon titik tiga (⋮) di pojok kanan atas Chrome Android → pilih "Tambahkan ke layar utama / Install app".', 'info');
-      }
-    }
-
-    function dismissInstallBanner() {
-      document.getElementById('installAppBanner')?.classList.add('hidden');
-    }
-
-    // ==================== KONFIGURASI & DATA SECTION ====================
-    const STORAGE_KEYS = {
-      CONFIG: 'barabas_absensi_config_v3',
-      LOGS: 'barabas_absensi_logs_v3',
-      THEME: 'barabas_absensi_theme_v1'
+    const DEFAULT_CONFIG = {
+      scriptUrl: DEFAULT_SCRIPT_URL,
+      targetLat: -8.159812, // GOR Perjuangan 45 Politeknik Negeri Jember
+      targetLng: 113.723121
     };
 
-    // ==================== DARK MODE & LIGHT MODE ====================
-    function applyThemeMode(mode) {
-      const htmlEl = document.documentElement;
-      const sunIcon = document.getElementById('themeSunIcon');
-      const moonIcon = document.getElementById('themeMoonIcon');
-      const themeMeta = document.querySelector('meta[name="theme-color"]');
+    const SECTION_INSTRUMENTS = {
+      'Brass': ['Trumpet 1', 'Trumpet 2', 'Trumpet 3', 'Mellophone', 'Baritone', 'Euphonium', 'Tuba / Contra'],
+      'Battery': ['Snare Drum', 'Tenor / Quint', 'Bass Drum 1', 'Bass Drum 2', 'Bass Drum 3', 'Bass Drum 4', 'Cymbals'],
+      'Pit': ['Marimba', 'Vibraphone', 'Xylophone', 'Glockenspiel', 'Timpani', 'Auxiliary Percussion', 'Synth / Bass'],
+      'Color Guard': ['Flag', 'Rifle', 'Sabre', 'Dance / Visual']
+    };
 
-      const isLight = mode === 'light';
-      if (isLight) {
-        htmlEl.classList.remove('dark');
-        sunIcon?.classList.add('hidden');
-        moonIcon?.classList.remove('hidden');
-        if (themeMeta) themeMeta.setAttribute('content', '#F1F5F9');
-      } else {
-        htmlEl.classList.add('dark');
-        sunIcon?.classList.remove('hidden');
-        moonIcon?.classList.add('hidden');
-        if (themeMeta) themeMeta.setAttribute('content', '#0F172A');
+    let appConfig = loadConfig();
+    let attendanceLogs = loadAttendanceLogs();
+    let currentGPS = { lat: null, lng: null, distance: null };
+    let compressedPhotoData = '';
+    let activeSectionFilter = 'Semua';
+    let deferredInstallPrompt = null;
+    let clearCacheStep = 0;
+
+    // Variabel pengunci anti-double submit saat jaringan lambat
+    let isSubmittingForm = false;
+    let lastSubKey = '';
+    let lastSubTime = 0;
+
+    // =========================================================================
+    // 2. INISIALISASI APLIKASI & TEMA (DARK / LIGHT MODE)
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      initThemeMode();
+      startLiveClock();
+      onSectionChange();
+      loadSettingsInputs();
+      refreshGPS();
+      renderRiwayat();
+      registerServiceWorker();
+
+      // Auto-sinkron ringan dari Google Sheets saat aplikasi dibuka jika URL sudah terpasang
+      if (appConfig.scriptUrl) {
+        syncFromGoogleSheets(true);
       }
-    }
+    });
 
     function initThemeMode() {
-      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
-      if (savedTheme === 'light' || savedTheme === 'dark') {
-        applyThemeMode(savedTheme);
-      } else {
-        applyThemeMode('dark');
-      }
+      const savedTheme = localStorage.getItem('barabas_theme') || 'dark';
+      applyThemeMode(savedTheme, false);
     }
 
     function toggleThemeMode() {
-      const currentlyLight = !document.documentElement.classList.contains('dark');
-      const nextMode = currentlyLight ? 'dark' : 'light';
-      localStorage.setItem(STORAGE_KEYS.THEME, nextMode);
-      applyThemeMode(nextMode);
-      showToast(nextMode === 'light' ? 'Light Mode aktif' : 'Dark Mode aktif', 'info');
+      const isDarkNow = document.documentElement.classList.contains('dark');
+      const nextTheme = isDarkNow ? 'light' : 'dark';
+      applyThemeMode(nextTheme, true);
     }
 
-    // Daftar 4 section & instrumen (termasuk Bass Drum 1 s.d. Bass Drum 5)
-    const SECTION_INSTRUMENTS = {
-      'Brass': [
-        'Trumpet 1',
-        'Trumpet 2',
-        'Trumpet 3',
-        'Mellophone',
-        'Baritone / Euphonium',
-        'Trombone',
-        'Tuba / Contrabass'
-      ],
-      'Battery': [
-        'Snare Drum',
-        'Tenor / Quad',
-        'Bass Drum 1',
-        'Bass Drum 2',
-        'Bass Drum 3',
-        'Bass Drum 4',
-        'Bass Drum 5',
-        'Cymbals'
-      ],
-      'Pit': [
-        'Marimba',
-        'Vibraphone',
-        'Xylophone',
-        'Glockenspiel / Bells',
-        'Timpani',
-        'Synth / Piano',
-        'Drumset / Aux Percussion'
-      ],
-      'Color Guard': [
-        'Flag',
-        'Rifle',
-        'Sabre',
-        'Dance / Ensemble'
-      ]
-    };
+    function applyThemeMode(mode, notify) {
+      const htmlEl = document.documentElement;
+      const sunIcon = document.getElementById('themeSunIcon');
+      const moonIcon = document.getElementById('themeMoonIcon');
+      const metaTheme = document.getElementById('metaThemeColor');
 
-    // Tempel URL Web App Google Apps Script (/exec) di bawah ini agar SEMUA HP anggota otomatis terhubung ke Sheets
-    const DEFAULT_SCRIPT_URL = '';
-
-    // Default koordinat GOR Politeknik Negeri Jember
-    let appConfig = {
-      scriptUrl: DEFAULT_SCRIPT_URL,
-      gorLat: -8.157576,
-      gorLng: 113.722826,
-      gorRadius: 150,
-      simMode: false,
-      adminPin: '1234'
-    };
-
-    // State runtime GPS, foto terkompresi, dan filter riwayat
-    let currentGPS = {
-      lat: null,
-      lng: null,
-      distance: null,
-      withinRadius: false,
-      error: null
-    };
-    let compressedPhotoData = null;
-    let watchId = null;
-    let activeSectionFilter = 'ALL';
-
-    // Template kode Google Apps Script (4 Tab Section + Sync doGet)
-    const APPS_SCRIPT_TEMPLATE = `const FOLDER_FOTO_ID = ""; // Opsional: isi ID folder Google Drive khusus foto bukti
-const ALLOWED_SECTIONS = ["Brass", "Battery", "Pit", "Color Guard"];
-
-function doPost(e) {
-  try {
-    const data = JSON.parse(e.postData.contents);
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const targetTab = ALLOWED_SECTIONS.includes(data.section) ? data.section : "Brass";
-    let sheet = ss.getSheetByName(targetTab);
-
-    if (!sheet) {
-      sheet = ss.insertSheet(targetTab);
-      sheet.appendRow([
-        "No", "Tanggal", "Waktu Submit", "NIM", "Nama Lengkap",
-        "Section", "Instrumen / Peran", "Status Kehadiran",
-        "Koordinat GPS", "Jarak dari GOR (m)", "Link Foto Bukti", "Keterangan"
-      ]);
-      sheet.getRange(1, 1, 1, 12).setFontWeight("bold").setBackground("#1E293B").setFontColor("#FFFFFF");
-      sheet.setFrozenRows(1);
+      if (mode === 'light') {
+        htmlEl.classList.remove('dark');
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+        if (metaTheme) metaTheme.setAttribute('content', '#FFFFFF');
+        if (notify) showToast('Light Mode aktif', 'info');
+      } else {
+        htmlEl.classList.add('dark');
+        sunIcon.classList.remove('hidden');
+        moonIcon.classList.add('hidden');
+        if (metaTheme) metaTheme.setAttribute('content', '#0F172A');
+        if (notify) showToast('Dark Mode aktif', 'info');
+      }
+      localStorage.setItem('barabas_theme', mode);
     }
 
-    let fotoUrl = "-";
-    if (data.photoBase64) {
-      const contentType = data.photoMime || "image/jpeg";
-      const base64Data = data.photoBase64.split(",").pop();
-      const blob = Utilities.newBlob(
-        Utilities.base64Decode(base64Data),
-        contentType,
-        data.tanggal + "_" + data.nim + "_" + data.nama + ".jpg"
-      );
-      const folder = FOLDER_FOTO_ID ? DriveApp.getFolderById(FOLDER_FOTO_ID) : DriveApp.getRootFolder();
-      const file = folder.createFile(blob);
-      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-      fotoUrl = file.getUrl();
+    // =========================================================================
+    // 3. JAM LIVE WIB & NAVIGASI TAB
+    // =========================================================================
+    function startLiveClock() {
+      const updateClock = () => {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('id-ID', {
+          timeZone: 'Asia/Jakarta',
+          hour12: false,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        }).replace(/\./g, ':');
+        const clockEl = document.getElementById('liveClock');
+        if (clockEl) clockEl.textContent = `${timeStr} WIB`;
+      };
+      updateClock();
+      setInterval(updateClock, 1000);
     }
 
-    const lastRow = sheet.getLastRow();
-    const nextNo = lastRow >= 2 ? lastRow : 1;
-
-    sheet.appendRow([
-      nextNo,
-      data.tanggal || Utilities.formatDate(new Date(), "Asia/Jakarta", "yyyy-MM-dd"),
-      data.waktuSubmit || Utilities.formatDate(new Date(), "Asia/Jakarta", "HH:mm:ss"),
-      data.nim || "-",
-      data.nama || "-",
-      targetTab,
-      data.instrumen || "-",
-      data.status || "Hadir",
-      data.koordinat || "-",
-      data.jarak || "-",
-      fotoUrl,
-      data.keterangan || "-"
-    ]);
-
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: "success", tab: targetTab, no: nextNo }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}
-
-function doGet(e) {
-  try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const records = [];
-
-    ALLOWED_SECTIONS.forEach(function(secName) {
-      const sheet = ss.getSheetByName(secName);
-      if (!sheet) return;
-      const lastRow = sheet.getLastRow();
-      if (lastRow < 2) return;
-
-      const values = sheet.getRange(2, 1, lastRow - 1, 12).getValues();
-      values.forEach(function(row) {
-        const tgl = row[1] instanceof Date
-          ? Utilities.formatDate(row[1], "Asia/Jakarta", "yyyy-MM-dd")
-          : String(row[1] || "-");
-        const wkt = row[2] instanceof Date
-          ? Utilities.formatDate(row[2], "Asia/Jakarta", "HH:mm:ss")
-          : String(row[2] || "-");
-
-        records.push({
-          tanggal: tgl,
-          waktuSubmit: wkt,
-          nim: String(row[3] || "-"),
-          nama: String(row[4] || "-"),
-          section: String(row[5] || secName),
-          instrumen: String(row[6] || "-"),
-          status: String(row[7] || "Hadir"),
-          koordinat: String(row[8] || "-"),
-          jarak: row[9] === "" || row[9] === null ? "-" : row[9],
-          linkFoto: String(row[10] || "-"),
-          keterangan: String(row[11] || "-")
-        });
-      });
-    });
-
-    const jsonOutput = JSON.stringify({ status: "success", records: records });
-    const rawCallback = e && e.parameter && e.parameter.callback ? String(e.parameter.callback) : "";
-    const safeCallback = rawCallback.replace(/[^a-zA-Z0-9_$.]/g, "");
-
-    if (safeCallback) {
-      return ContentService
-        .createTextOutput(safeCallback + "(" + jsonOutput + ")")
-        .setMimeType(ContentService.MimeType.JAVASCRIPT);
-    }
-
-    return ContentService
-      .createTextOutput(jsonOutput)
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}`;
-
-    // ==================== HELPER UTILITIES ====================
-    function getTodayDateString() {
+    function getTodayDateWIB() {
       const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Jakarta',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(now);
+      const y = parts.find(p => p.type === 'year').value;
+      const m = parts.find(p => p.type === 'month').value;
+      const d = parts.find(p => p.type === 'day').value;
       return `${y}-${m}-${d}`;
     }
 
-    function getCurrentTimeString() {
-      const now = new Date();
-      return now.toTimeString().split(' ')[0];
+    function getCurrentTimeWIB() {
+      return new Date().toLocaleTimeString('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        hour12: false,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      }).replace(/\./g, ':');
     }
 
-    function updateLiveClock() {
-      const el = document.getElementById('liveClock');
-      if (el) el.textContent = getCurrentTimeString() + ' WIB';
+    function switchTab(tabName) {
+      ['presensi', 'riwayat', 'pengaturan'].forEach(name => {
+        const secEl = document.getElementById(`tab-${name}`);
+        const navEl = document.getElementById(`nav-${name}`);
+        if (name === tabName) {
+          secEl.classList.remove('hidden');
+          navEl.classList.add('bg-crimson-600/15', 'border', 'border-crimson-600/40', 'text-white');
+          navEl.classList.remove('text-slate-400');
+        } else {
+          secEl.classList.add('hidden');
+          navEl.classList.remove('bg-crimson-600/15', 'border', 'border-crimson-600/40', 'text-white');
+          navEl.classList.add('text-slate-400');
+        }
+      });
+
+      if (tabName === 'riwayat') {
+        renderRiwayat();
+      }
     }
 
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const colors = {
-        success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
-        error: 'bg-rose-950/95 border-rose-500/60 text-rose-200',
-        warning: 'bg-amber-950/95 border-amber-500/60 text-amber-200',
-        info: 'bg-slate-900/95 border-slate-600 text-slate-100'
-      };
-      const toast = document.createElement('div');
-      toast.className = `pointer-events-auto rounded-2xl border px-4 py-3 text-xs sm:text-sm font-semibold shadow-2xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
-      toast.textContent = message;
-      container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(-8px)';
-        setTimeout(() => toast.remove(), 300);
-      }, 3800);
-    }
-
-    // ==================== DROPDOWN SECTION & INSTRUMEN ====================
-    function handleSectionChange() {
-      const section = document.getElementById('inputSection').value;
+    // =========================================================================
+    // 4. SECTION, INSTRUMEN & LOKASI GPS
+    // =========================================================================
+    function onSectionChange() {
+      const sectionVal = document.getElementById('inputSection').value;
       const instrumenSelect = document.getElementById('inputInstrumen');
       const headerTarget = document.getElementById('headerTargetSection');
 
-      if (headerTarget) headerTarget.textContent = section;
+      if (headerTarget) headerTarget.textContent = sectionVal;
 
-      const list = SECTION_INSTRUMENTS[section] || [];
+      const list = SECTION_INSTRUMENTS[sectionVal] || ['Umum'];
       instrumenSelect.innerHTML = list
-        .map((item) => `<option value="${item}">${item}</option>`)
+        .map(item => `<option value="${item}">${item}</option>`)
         .join('');
     }
 
-    function handleStatusChange() {
-      const status = document.querySelector('input[name="statusKehadiran"]:checked')?.value || 'Hadir';
-      const isLeave = status === 'Izin' || status === 'Sakit';
-      const hint = document.getElementById('statusHint');
-      const fotoBadge = document.getElementById('fotoRequiredBadge');
-
-      if (isLeave) {
-        hint.textContent = 'Status Izin/Sakit dapat dikirim dari luar area GOR. Foto surat/bukti bersifat opsional.';
-        fotoBadge.classList.add('hidden');
-      } else {
-        hint.textContent = 'Wajib berada dalam radius area GOR & mengunggah foto bukti latihan.';
-        fotoBadge.classList.remove('hidden');
-      }
-      updateSubmitButtonState();
-    }
-
-    // ==================== GPS & GEOFENCING (HAVERSINE) ====================
-    function calculateDistanceMeters(lat1, lon1, lat2, lon2) {
+    function calculateHaversineMeters(lat1, lon1, lat2, lon2) {
       const R = 6371000;
-      const toRad = (deg) => (deg * Math.PI) / 180;
+      const toRad = deg => (deg * Math.PI) / 180;
       const dLat = toRad(lat2 - lat1);
       const dLon = toRad(lon2 - lon1);
       const a =
@@ -1051,965 +688,702 @@ function doGet(e) {
       return Math.round(R * c);
     }
 
-    function updateGPSUI() {
-      const titleEl = document.getElementById('gpsStatusTitle');
-      const descEl = document.getElementById('gpsStatusDesc');
-      const dotEl = document.getElementById('gpsPulseDot');
-      const distEl = document.getElementById('gpsDistanceText');
-      const radEl = document.getElementById('gpsRadiusText');
-      const coordsEl = document.getElementById('gpsCoordsText');
-      const simBadge = document.getElementById('simModeBadge');
+    function refreshGPS() {
+      const statusText = document.getElementById('gpsStatusText');
+      const coordText = document.getElementById('gpsCoordText');
+      const distBadge = document.getElementById('gpsDistanceBadge');
+      const dot = document.getElementById('gpsStatusDot');
 
-      radEl.textContent = `${appConfig.gorRadius} m`;
-
-      if (appConfig.simMode) {
-        simBadge.classList.remove('hidden');
-        currentGPS.withinRadius = true;
-        dotEl.className = 'pulse-dot relative inline-flex rounded-full h-3 w-3 bg-indigo-400';
-        titleEl.className = 'text-xs sm:text-sm font-bold text-indigo-300';
-        titleEl.textContent = 'Mode Simulasi GOR Aktif (Siap Absen)';
-        descEl.textContent = 'Validasi jarak dilonggarkan untuk pengujian dari luar GOR.';
-        distEl.textContent = currentGPS.distance !== null ? `${currentGPS.distance} m (Sim)` : '10 m (Sim)';
-        coordsEl.textContent = currentGPS.lat
-          ? `${currentGPS.lat.toFixed(5)}, ${currentGPS.lng.toFixed(5)}`
-          : `${appConfig.gorLat.toFixed(5)}, ${appConfig.gorLng.toFixed(5)}`;
-        updateSubmitButtonState();
+      if (!navigator.geolocation) {
+        statusText.textContent = 'Browser tidak mendukung GPS';
         return;
       }
 
-      simBadge.classList.add('hidden');
-
-      if (currentGPS.error) {
-        dotEl.className = 'pulse-dot relative inline-flex rounded-full h-3 w-3 bg-rose-500';
-        titleEl.className = 'text-xs sm:text-sm font-bold text-rose-400';
-        titleEl.textContent = 'Akses Lokasi GPS Gagal';
-        descEl.textContent = currentGPS.error;
-        distEl.textContent = '-- m';
-        coordsEl.textContent = 'GPS Nonaktif';
-        currentGPS.withinRadius = false;
-        updateSubmitButtonState();
-        return;
-      }
-
-      if (currentGPS.lat === null) {
-        dotEl.className = 'pulse-dot relative inline-flex rounded-full h-3 w-3 bg-amber-500';
-        titleEl.className = 'text-xs sm:text-sm font-bold text-amber-400';
-        titleEl.textContent = 'Mendeteksi Lokasi GPS...';
-        descEl.textContent = 'Pastikan izin lokasi browser diizinkan & GPS HP dalam mode akurasi tinggi.';
-        updateSubmitButtonState();
-        return;
-      }
-
-      distEl.textContent = `${currentGPS.distance} m`;
-      coordsEl.textContent = `${currentGPS.lat.toFixed(5)}, ${currentGPS.lng.toFixed(5)}`;
-
-      if (currentGPS.withinRadius) {
-        dotEl.className = 'pulse-dot relative inline-flex rounded-full h-3 w-3 bg-emerald-400';
-        titleEl.className = 'text-xs sm:text-sm font-bold text-emerald-400';
-        titleEl.textContent = 'Berada di Area GOR (Terverifikasi)';
-        descEl.textContent = 'Lokasi Anda sesuai titik latihan. Silakan lengkapi form dan foto.';
-      } else {
-        dotEl.className = 'pulse-dot relative inline-flex rounded-full h-3 w-3 bg-rose-500';
-        titleEl.className = 'text-xs sm:text-sm font-bold text-rose-400';
-        titleEl.textContent = 'Di Luar Radius Area GOR';
-        descEl.textContent = `Anda berjarak ${currentGPS.distance} m dari titik GOR (maksimal ${appConfig.gorRadius} m untuk Hadir/Terlambat).`;
-      }
-
-      updateSubmitButtonState();
-    }
-
-    function updateSubmitButtonState() {
-      const btn = document.getElementById('submitBtn');
-      const btnText = document.getElementById('submitBtnText');
-      const status = document.querySelector('input[name="statusKehadiran"]:checked')?.value || 'Hadir';
-      const isLeave = status === 'Izin' || status === 'Sakit';
-
-      if (isLeave || currentGPS.withinRadius || appConfig.simMode) {
-        btn.disabled = false;
-        btnText.textContent = 'Kirim Presensi Latihan';
-      } else {
-        btn.disabled = true;
-        btnText.textContent = 'Harus Berada di Area GOR';
-      }
-    }
-
-    function startGPSTracking() {
-      if (!('geolocation' in navigator)) {
-        currentGPS.error = 'Browser Android ini tidak mendukung fitur GPS.';
-        updateGPSUI();
-        return;
-      }
-
-      if (watchId !== null) {
-        navigator.geolocation.clearWatch(watchId);
-      }
-
-      watchId = navigator.geolocation.watchPosition(
+      statusText.textContent = 'Mencari titik koordinat...';
+      navigator.geolocation.getCurrentPosition(
         (pos) => {
-          currentGPS.lat = pos.coords.latitude;
-          currentGPS.lng = pos.coords.longitude;
-          currentGPS.error = null;
-          currentGPS.distance = calculateDistanceMeters(
-            currentGPS.lat,
-            currentGPS.lng,
-            appConfig.gorLat,
-            appConfig.gorLng
-          );
-          currentGPS.withinRadius = currentGPS.distance <= appConfig.gorRadius;
-          updateGPSUI();
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const dist = calculateHaversineMeters(lat, lng, appConfig.targetLat, appConfig.targetLng);
+
+          currentGPS = { lat, lng, distance: dist };
+          statusText.textContent = dist <= 150 ? 'Berada di Area Latihan' : 'Di Luar Radius Utama Latihan';
+          coordText.textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+          distBadge.textContent = `${dist} m`;
+
+          dot.classList.remove('bg-amber-400', 'bg-crimson-600');
+          dot.classList.add(dist <= 150 ? 'bg-emerald-500' : 'bg-amber-400');
         },
         (err) => {
-          const messages = {
-            1: 'Izin lokasi ditolak. Aktifkan izin lokasi di pengaturan browser/HP Android Anda.',
-            2: 'Sinyal GPS tidak tersedia. Coba keluar ruangan atau nyalakan GPS.',
-            3: 'Waktu deteksi GPS habis. Ketuk tombol refresh di kanan.'
-          };
-          currentGPS.error = messages[err.code] || 'Gagal mendapatkan koordinat GPS.';
-          updateGPSUI();
+          statusText.textContent = 'Izin lokasi belum aktif';
+          coordText.textContent = err.message || 'Gagal membaca GPS';
+          distBadge.textContent = '-- m';
         },
-        {
-          enableHighAccuracy: true,
-          timeout: 15000,
-          maximumAge: 5000
-        }
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }
       );
     }
 
-    function refreshGPS() {
-      const icon = document.getElementById('gpsRefreshIcon');
-      icon.classList.add('animate-spin');
-      currentGPS.error = null;
-      updateGPSUI();
-      startGPSTracking();
-      setTimeout(() => icon.classList.remove('animate-spin'), 900);
-    }
-
-    // ==================== KOMPRESI FOTO KAMERA ANDROID ====================
+    // =========================================================================
+    // 5. KOMPRESI FOTO BUKTI KEHADIRAN
+    // =========================================================================
     function handlePhotoSelected(event) {
-      const file = event.target.files?.[0];
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
 
       const reader = new FileReader();
-      reader.onload = function (e) {
+      reader.onload = (e) => {
         const img = new Image();
-        img.onload = function () {
-          const maxDim = 800;
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxDim = 720;
           let width = img.width;
           let height = img.height;
 
-          if (width > maxDim || height > maxDim) {
-            if (width > height) {
-              height = Math.round((height * maxDim) / width);
-              width = maxDim;
-            } else {
-              width = Math.round((width * maxDim) / height);
-              height = maxDim;
-            }
+          if (width > height && width > maxDim) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else if (height > maxDim) {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
           }
 
-          const canvas = document.createElement('canvas');
           canvas.width = width;
           canvas.height = height;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
 
-          compressedPhotoData = canvas.toDataURL('image/jpeg', 0.72);
-          const kbSize = Math.round((compressedPhotoData.length * 3) / 4 / 1024);
-
+          compressedPhotoData = canvas.toDataURL('image/jpeg', 0.65);
           document.getElementById('photoPreviewImg').src = compressedPhotoData;
-          document.getElementById('photoPlaceholder').classList.add('hidden');
           document.getElementById('photoPreviewWrapper').classList.remove('hidden');
-
-          const sizeBadge = document.getElementById('photoSizeBadge');
-          sizeBadge.textContent = `Siap (${kbSize} KB)`;
-          sizeBadge.classList.remove('hidden');
+          showToast('Foto bukti siap dikirim', 'success');
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    // ==================== PENYIMPANAN & PENGIRIMAN PRESENSI ====================
-    function getAttendanceLogs() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.LOGS) || '[]');
-      } catch {
-        return [];
-      }
+    function clearSelectedPhoto() {
+      compressedPhotoData = '';
+      document.getElementById('inputPhoto').value = '';
+      document.getElementById('photoPreviewImg').src = '';
+      document.getElementById('photoPreviewWrapper').classList.add('hidden');
     }
 
-    function saveAttendanceLog(record) {
-      const logs = getAttendanceLogs();
-      logs.unshift(record);
-      localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(logs));
-      updateRiwayatBadge();
-    }
-
-    function updateRiwayatBadge() {
-      const count = getAttendanceLogs().length;
-      const badge = document.getElementById('riwayatBadge');
-      if (count > 0) {
-        badge.textContent = count;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-    }
-
+    // =========================================================================
+    // 6. SUBMIT PRESENSI (DENGAN PENGUNCI TOMBOL ANTI-DOUBLE SUBMIT)
+    // =========================================================================
     async function handleFormSubmit(event) {
       event.preventDefault();
 
-      const tanggal = document.getElementById('inputTanggal').value || getTodayDateString();
+      // Cegah klik ganda / submit bertumpuk saat koneksi lambat
+      if (isSubmittingForm) {
+        showToast('Presensi sedang dikirim, mohon tunggu...', 'info');
+        return;
+      }
+
       const nim = document.getElementById('inputNim').value.trim();
       const nama = document.getElementById('inputNama').value.trim();
       const section = document.getElementById('inputSection').value;
       const instrumen = document.getElementById('inputInstrumen').value;
-      const status = document.querySelector('input[name="statusKehadiran"]:checked')?.value || 'Hadir';
+      const statusRadio = document.querySelector('input[name="statusKehadiran"]:checked');
+      const status = statusRadio ? statusRadio.value : 'Hadir';
       const keterangan = document.getElementById('inputKeterangan').value.trim() || '-';
-      const isLeave = status === 'Izin' || status === 'Sakit';
 
       if (!nim || !nama) {
-        showToast('Mohon lengkapi NIM dan Nama Lengkap.', 'warning');
+        showToast('NIM dan Nama Lengkap wajib diisi!', 'error');
         return;
       }
 
-      if (!isLeave && !currentGPS.withinRadius && !appConfig.simMode) {
-        showToast('Lokasi Anda masih di luar radius GOR.', 'error');
+      const tanggal = getTodayDateWIB();
+      const waktuSubmit = getCurrentTimeWIB();
+
+      // Cegah pengiriman ulang NIM yang sama pada hari yang sama dalam 30 detik terakhir
+      const currentSubKey = `${nim.toLowerCase()}_${tanggal}`;
+      if (lastSubKey === currentSubKey && (Date.now() - lastSubTime) < 30000) {
+        showToast('Presensi dengan NIM ini baru saja terkirim.', 'info');
         return;
       }
 
-      if (!isLeave && !compressedPhotoData) {
-        showToast('Silakan ambil foto bukti latihan terlebih dahulu.', 'warning');
-        return;
+      // Kunci tombol submit segera setelah klik pertama
+      isSubmittingForm = true;
+      const submitBtn = document.getElementById('submitAttendanceBtn');
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-60', 'cursor-not-allowed');
+        submitBtn.innerHTML = `
+          <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+          </svg>
+          <span>Mengirim ke Sheets...</span>
+        `;
       }
 
-      const btn = document.getElementById('submitBtn');
-      const btnText = document.getElementById('submitBtnText');
-      btn.disabled = true;
-      btnText.textContent = 'Mengirim Presensi...';
-
-      const koordinatStr = currentGPS.lat
-        ? `${currentGPS.lat.toFixed(6)}, ${currentGPS.lng.toFixed(6)}`
-        : appConfig.simMode
-          ? `${appConfig.gorLat.toFixed(6)}, ${appConfig.gorLng.toFixed(6)} (Sim)`
+      try {
+        const koordinatStr = (currentGPS.lat !== null && currentGPS.lng !== null)
+          ? `${currentGPS.lat.toFixed(6)}, ${currentGPS.lng.toFixed(6)}`
           : '-';
+        const jarakVal = currentGPS.distance !== null ? currentGPS.distance : '-';
 
-      const jarakVal = currentGPS.distance !== null
-        ? currentGPS.distance
-        : appConfig.simMode
-          ? 10
-          : '-';
+        const payload = {
+          submissionId: Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+          tanggal,
+          waktuSubmit,
+          nim,
+          nama,
+          section,
+          instrumen,
+          status,
+          koordinat: koordinatStr,
+          jarak: jarakVal,
+          keterangan,
+          photoBase64: compressedPhotoData || '',
+          photoMime: 'image/jpeg'
+        };
 
-      const payload = {
-        tanggal,
-        waktuSubmit: getCurrentTimeString(),
-        nim,
-        nama,
-        section,
-        instrumen,
-        status,
-        koordinat: koordinatStr,
-        jarak: jarakVal,
-        keterangan,
-        photoBase64: compressedPhotoData || '',
-        photoMime: 'image/jpeg'
-      };
+        let syncedToCloud = false;
 
-      let syncedToCloud = false;
-
-      if (appConfig.scriptUrl) {
-        try {
-          await fetch(appConfig.scriptUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
-          });
-          syncedToCloud = true;
-        } catch (err) {
-          console.error('Gagal kirim ke Apps Script:', err);
+        if (appConfig.scriptUrl) {
+          try {
+            await fetch(appConfig.scriptUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload)
+            });
+            syncedToCloud = true;
+          } catch (err) {
+            console.error('Gagal kirim ke Apps Script:', err);
+          }
         }
-      }
 
-      saveAttendanceLog({
-        id: Date.now(),
-        tanggal: payload.tanggal,
-        waktuSubmit: payload.waktuSubmit,
-        nim: payload.nim,
-        nama: payload.nama,
-        section: payload.section,
-        instrumen: payload.instrumen,
-        status: payload.status,
-        koordinat: payload.koordinat,
-        jarak: payload.jarak,
-        linkFoto: compressedPhotoData
-          ? (syncedToCloud ? 'Terunggah ke Google Drive' : 'Tersimpan di Perangkat')
-          : '-',
-        photoPreview: compressedPhotoData || '',
-        keterangan: payload.keterangan,
-        synced: syncedToCloud
-      });
+        lastSubKey = currentSubKey;
+        lastSubTime = Date.now();
 
-      // Reset form sebagian (pertahankan tanggal & section terakhir)
-      document.getElementById('inputNim').value = '';
-      document.getElementById('inputNama').value = '';
-      document.getElementById('inputKeterangan').value = '';
-      document.getElementById('inputFoto').value = '';
-      compressedPhotoData = null;
-      document.getElementById('photoPlaceholder').classList.remove('hidden');
-      document.getElementById('photoPreviewWrapper').classList.add('hidden');
-      document.getElementById('photoSizeBadge').classList.add('hidden');
+        // Simpan ke riwayat lokal (dengan deduplikasi NIM + Tanggal agar tidak dobel)
+        saveAttendanceLog({
+          id: Date.now(),
+          tanggal: payload.tanggal,
+          waktuSubmit: payload.waktuSubmit,
+          nim: payload.nim,
+          nama: payload.nama,
+          section: payload.section,
+          instrumen: payload.instrumen,
+          status: payload.status,
+          koordinat: payload.koordinat,
+          jarak: payload.jarak,
+          keterangan: payload.keterangan,
+          localPhoto: compressedPhotoData || '',
+          synced: syncedToCloud
+        });
 
-      updateSubmitButtonState();
+        // Reset form setelah berhasil kirim
+        document.getElementById('inputNim').value = '';
+        document.getElementById('inputNama').value = '';
+        document.getElementById('inputKeterangan').value = '';
+        clearSelectedPhoto();
 
-      if (syncedToCloud) {
-        showToast(`Presensi ${nama} masuk ke tab "${section}" Google Sheets!`, 'success');
-      } else {
-        showToast(`Presensi ${nama} tersimpan lokal (Tab ${section}).`, 'success');
+        if (syncedToCloud) {
+          showToast(`Presensi terkirim ke tab ${section}!`, 'success');
+        } else if (!appConfig.scriptUrl) {
+          showToast('Tersimpan lokal (URL Sheets belum diatur)', 'info');
+        } else {
+          showToast('Tersimpan lokal (jaringan lambat, cek Riwayat)', 'info');
+        }
+
+        renderRiwayat();
+      } finally {
+        // Buka kembali tombol setelah jeda aman 2 detik agar mencegah double-tap tak sengaja
+        setTimeout(() => {
+          isSubmittingForm = false;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+            submitBtn.innerHTML = originalBtnHtml;
+          }
+        }, 2000);
       }
     }
 
-    // ==================== RIWAYAT & FILTER ====================
+    // =========================================================================
+    // 7. SINKRONISASI GOOGLE SHEETS (LINTAS PERANGKAT & ANTI-DUPLIKAT)
+    // =========================================================================
+    function normalizeDateString(raw) {
+      const str = String(raw || '').trim();
+      if (!str || str === '-') return '-';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+      return str;
+    }
+
+    function normalizeTimeString(raw) {
+      const str = String(raw || '').trim();
+      if (!str || str === '-') return '-';
+      if (/^\d{2}:\d{2}(:\d{2})?$/.test(str)) return str;
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) {
+        return d.toTimeString().slice(0, 8);
+      }
+      return str;
+    }
+
+    function normalizeSectionName(raw) {
+      const val = String(raw || '').trim().toLowerCase();
+      if (val === 'brass') return 'Brass';
+      if (val === 'battery') return 'Battery';
+      if (val === 'pit') return 'Pit';
+      if (val === 'color guard' || val === 'colorguard') return 'Color Guard';
+      return String(raw || 'Brass').trim() || 'Brass';
+    }
+
+    function syncFromGoogleSheets(silent = false) {
+      return new Promise((resolve) => {
+        if (!appConfig.scriptUrl) {
+          if (!silent) showToast('Masukkan URL Apps Script di Pengaturan dulu', 'error');
+          resolve(false);
+          return;
+        }
+
+        const syncBtn = document.getElementById('syncSheetsBtn');
+        const originalHtml = syncBtn ? syncBtn.innerHTML : '';
+        if (syncBtn && !silent) {
+          syncBtn.disabled = true;
+          syncBtn.innerHTML = `<span>Menyinkronkan...</span>`;
+        }
+
+        const callbackName = 'barabasJsonpCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const separator = appConfig.scriptUrl.includes('?') ? '&' : '?';
+        const scriptUrl = `${appConfig.scriptUrl}${separator}callback=${callbackName}&_t=${Date.now()}`;
+
+        const scriptEl = document.createElement('script');
+        let isDone = false;
+
+        const cleanup = () => {
+          if (isDone) return;
+          isDone = true;
+          delete window[callbackName];
+          if (scriptEl.parentNode) scriptEl.parentNode.removeChild(scriptEl);
+          if (syncBtn && !silent) {
+            syncBtn.disabled = false;
+            syncBtn.innerHTML = originalHtml;
+          }
+        };
+
+        const timeoutId = setTimeout(() => {
+          cleanup();
+          if (!silent) showToast('Waktu sinkronisasi habis, periksa koneksi internet.', 'error');
+          resolve(false);
+        }, 15000);
+
+        window[callbackName] = (response) => {
+          clearTimeout(timeoutId);
+          cleanup();
+
+          if (!response || response.status !== 'success' || !Array.isArray(response.records)) {
+            if (!silent) showToast('Gagal membaca data dari Google Sheets.', 'error');
+            resolve(false);
+            return;
+          }
+
+          // Muat SELURUH baris dari 4 tab Google Sheets agar Riwayat & Excel 100% lengkap
+          const syncedRecords = response.records.map((rec, idx) => {
+            const cleanTgl = normalizeDateString(rec.tanggal);
+            const cleanWkt = normalizeTimeString(rec.waktuSubmit);
+            const cleanNim = String(rec.nim || '-').trim();
+            const cleanSec = normalizeSectionName(rec.section);
+
+            const existingLocal = attendanceLogs.find(
+              old =>
+                normalizeDateString(old.tanggal) === cleanTgl &&
+                String(old.nim || '').trim().toLowerCase() === cleanNim.toLowerCase() &&
+                normalizeSectionName(old.section) === cleanSec
+            );
+
+            return {
+              id: Date.now() + idx,
+              tanggal: cleanTgl,
+              waktuSubmit: cleanWkt,
+              nim: cleanNim,
+              nama: String(rec.nama || '-').trim(),
+              section: cleanSec,
+              instrumen: String(rec.instrumen || '-').trim(),
+              status: String(rec.status || 'Hadir').trim(),
+              koordinat: String(rec.koordinat || '-').trim(),
+              jarak: rec.jarak !== undefined && rec.jarak !== null ? rec.jarak : '-',
+              linkFoto: String(rec.linkFoto || '-').trim(),
+              keterangan: String(rec.keterangan || '-').trim(),
+              localPhoto: existingLocal ? (existingLocal.localPhoto || '') : '',
+              synced: true
+            };
+          });
+
+          // Urutkan terbaru di paling atas
+          attendanceLogs = syncedRecords.reverse();
+          persistAttendanceLogs();
+          renderRiwayat();
+
+          if (!silent) {
+            showToast(`Sinkron berhasil! (${attendanceLogs.length} data dari Sheets)`, 'success');
+          }
+          resolve(true);
+        };
+
+        scriptEl.onerror = () => {
+          clearTimeout(timeoutId);
+          cleanup();
+          if (!silent) showToast('Gagal terhubung ke URL Apps Script.', 'error');
+          resolve(false);
+        };
+
+        scriptEl.src = scriptUrl;
+        document.body.appendChild(scriptEl);
+      });
+    }
+
+    // =========================================================================
+    // 8. PENYIMPANAN LOKAL, FILTER, RENDER RIWAYAT & EKSPOR EXCEL
+    // =========================================================================
+    function loadConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('barabas_config') || '{}');
+        return {
+          scriptUrl: saved.scriptUrl || DEFAULT_CONFIG.scriptUrl,
+          targetLat: saved.targetLat !== undefined ? Number(saved.targetLat) : DEFAULT_CONFIG.targetLat,
+          targetLng: saved.targetLng !== undefined ? Number(saved.targetLng) : DEFAULT_CONFIG.targetLng
+        };
+      } catch (e) {
+        return { ...DEFAULT_CONFIG };
+      }
+    }
+
+    function persistConfig() {
+      localStorage.setItem('barabas_config', JSON.stringify(appConfig));
+    }
+
+    function loadAttendanceLogs() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('barabas_logs') || '[]');
+        return Array.isArray(raw) ? raw : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function persistAttendanceLogs() {
+      try {
+        localStorage.setItem('barabas_logs', JSON.stringify(attendanceLogs));
+      } catch (e) {
+        // Jika localStorage penuh karena foto base64, hapus foto lokal lama lalu simpan ulang
+        attendanceLogs = attendanceLogs.map((item, i) => i > 10 ? { ...item, localPhoto: '' } : item);
+        localStorage.setItem('barabas_logs', JSON.stringify(attendanceLogs));
+      }
+    }
+
+    function saveAttendanceLog(newEntry) {
+      const cleanTgl = normalizeDateString(newEntry.tanggal);
+      const cleanWkt = normalizeTimeString(newEntry.waktuSubmit);
+      const cleanNim = String(newEntry.nim || '').trim().toLowerCase();
+      const cleanSec = normalizeSectionName(newEntry.section);
+
+      // Hanya cegah duplikat jika tanggal, jam submit, NIM, dan section persis sama
+      attendanceLogs = attendanceLogs.filter(
+        item => !(
+          normalizeDateString(item.tanggal) === cleanTgl &&
+          normalizeTimeString(item.waktuSubmit) === cleanWkt &&
+          String(item.nim || '').trim().toLowerCase() === cleanNim &&
+          normalizeSectionName(item.section) === cleanSec
+        )
+      );
+
+      attendanceLogs.unshift({ ...newEntry, section: cleanSec });
+      persistAttendanceLogs();
+    }
+
     function setSectionFilter(sec) {
       activeSectionFilter = sec;
-      document.querySelectorAll('.sec-filter-btn').forEach((btn) => {
-        const isSelected = btn.getAttribute('data-sec-filter') === sec;
-        btn.className = isSelected
-          ? 'sec-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-crimson-600 text-white shrink-0 transition'
-          : 'sec-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0 transition';
+      document.querySelectorAll('.sec-pill').forEach(btn => {
+        if (btn.dataset.sec === sec) {
+          btn.className = 'sec-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-crimson-600 text-white shrink-0 transition';
+        } else {
+          btn.className = 'sec-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 shrink-0 transition';
+        }
       });
       renderRiwayat();
     }
 
-    function resetDateFilter() {
-      document.getElementById('filterTanggal').value = '';
-      renderRiwayat();
+    function resetHistoryFilters() {
+      document.getElementById('filterDateSelect').value = 'ALL';
+      setSectionFilter('Semua');
     }
 
     function renderRiwayat() {
-      const logs = getAttendanceLogs();
-      const filterDate = document.getElementById('filterTanggal').value;
-      const listEl = document.getElementById('riwayatList');
+      // Perbarui opsi filter tanggal
+      const dateSelect = document.getElementById('filterDateSelect');
+      const currentSelectedDate = dateSelect.value || 'ALL';
+      const uniqueDates = [...new Set(attendanceLogs.map(item => normalizeDateString(item.tanggal)).filter(d => d && d !== '-'))];
 
-      const filtered = logs.filter((item) => {
-        const matchDate = !filterDate || item.tanggal === filterDate;
-        const matchSec = activeSectionFilter === 'ALL' || item.section === activeSectionFilter;
-        return matchDate && matchSec;
+      dateSelect.innerHTML = `<option value="ALL">Semua Tanggal (${uniqueDates.length} Hari)</option>` +
+        uniqueDates.map(d => `<option value="${d}" ${d === currentSelectedDate ? 'selected' : ''}>${d}</option>`).join('');
+
+      const activeDate = dateSelect.value || 'ALL';
+
+      // Filter data
+      const filtered = attendanceLogs.filter(item => {
+        const matchSec = activeSectionFilter === 'Semua' || item.section === activeSectionFilter;
+        const matchDate = activeDate === 'ALL' || normalizeDateString(item.tanggal) === activeDate;
+        return matchSec && matchDate;
       });
 
-      document.getElementById('statTotal').textContent = filtered.length;
-      document.getElementById('statHadir').textContent = filtered.filter((i) => i.status === 'Hadir').length;
-      document.getElementById('statTerlambat').textContent = filtered.filter((i) => i.status === 'Terlambat').length;
-      document.getElementById('statIzin').textContent = filtered.filter((i) => i.status === 'Izin' || i.status === 'Sakit').length;
+      // Hitung statistik
+      const total = filtered.length;
+      const hadir = filtered.filter(i => i.status === 'Hadir').length;
+      const terlambat = filtered.filter(i => i.status === 'Terlambat').length;
+      const izinSakit = filtered.filter(i => i.status === 'Izin' || i.status === 'Sakit').length;
 
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statHadir').textContent = hadir;
+      document.getElementById('statTerlambat').textContent = terlambat;
+      document.getElementById('statIzinSakit').textContent = izinSakit;
+      document.getElementById('navRiwayatBadge').textContent = attendanceLogs.length;
+
+      const listEl = document.getElementById('riwayatList');
       if (filtered.length === 0) {
         listEl.innerHTML = `
-          <div class="rounded-2xl bg-navy-900/70 border border-slate-800 p-8 text-center">
-            <p class="text-sm font-bold text-slate-300">Belum ada data presensi</p>
-            <p class="text-xs text-slate-500 mt-1">Data absensi yang dikirim dari perangkat ini akan muncul di sini.</p>
+          <div class="rounded-2xl bg-navy-900 border border-slate-800 p-8 text-center">
+            <p class="text-sm font-semibold text-slate-300">Belum ada data presensi</p>
+            <p class="text-xs text-slate-400 mt-1">Tekan tombol "Sinkron Sheets" untuk memuat data dari Google Sheets.</p>
           </div>
         `;
         return;
       }
 
-      const statusBadgeMap = {
-        Hadir: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-        Terlambat: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-        Izin: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
-        Sakit: 'bg-rose-500/20 text-rose-300 border-rose-500/40'
-      };
+      listEl.innerHTML = filtered.map(item => {
+        const statusColors = {
+          'Hadir': 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+          'Terlambat': 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+          'Izin': 'bg-sky-500/15 text-sky-400 border-sky-500/30',
+          'Sakit': 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30'
+        };
+        const badgeClass = statusColors[item.status] || statusColors['Hadir'];
 
-      listEl.innerHTML = filtered
-        .map((item) => {
-          const badgeClass = statusBadgeMap[item.status] || statusBadgeMap.Hadir;
-          const thumbHtml = item.photoPreview
-            ? `<img src="${item.photoPreview}" alt="Bukti" class="w-14 h-14 rounded-xl object-cover border border-slate-700 shrink-0" />`
-            : `<div class="w-14 h-14 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-[10px] text-slate-500 shrink-0">No Foto</div>`;
+        const thumbHtml = item.localPhoto
+          ? `<img src="${item.localPhoto}" alt="Foto" class="w-14 h-14 rounded-xl object-cover border border-slate-700 shrink-0" />`
+          : (item.linkFoto && item.linkFoto !== '-' && item.linkFoto.startsWith('http'))
+            ? `<a href="${item.linkFoto}" target="_blank" rel="noopener" class="w-14 h-14 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center text-[10px] font-bold text-amber-400 shrink-0 text-center p-1">Lihat<br/>Foto</a>`
+            : `<div class="w-14 h-14 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-center text-[10px] text-slate-400 shrink-0">No Foto</div>`;
 
-          return `
-            <div class="rounded-2xl bg-navy-900/90 border border-slate-800 p-3.5 shadow-lg flex items-start gap-3">
+        const ketHtml = (item.keterangan && item.keterangan !== '-')
+          ? `<div class="mt-2 px-2.5 py-1.5 rounded-lg bg-slate-800/70 text-[11px] text-slate-300 border border-slate-700/60">${escapeHtml(item.keterangan)}</div>`
+          : '';
+
+        return `
+          <div class="rounded-2xl bg-navy-900 border border-slate-800 p-3.5 shadow-sm">
+            <div class="flex items-start gap-3">
               ${thumbHtml}
               <div class="flex-1 min-w-0">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="truncate">
-                    <h4 class="text-sm font-bold text-white truncate">${item.nama}</h4>
-                    <p class="text-[11px] font-mono text-slate-400">${item.nim} • <span class="text-amber-400 font-semibold">${item.section}</span> (${item.instrumen})</p>
-                  </div>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border shrink-0 ${badgeClass}">
-                    ${item.status}
-                  </span>
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-sm font-bold text-white truncate">${escapeHtml(item.nama)}</h3>
+                  <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold border ${badgeClass} shrink-0">${escapeHtml(item.status)}</span>
                 </div>
-                <div class="mt-2 flex flex-wrap items-center gap-2 text-[10px] font-mono text-slate-400">
-                  <span>📅 ${item.tanggal}</span>
-                  <span>⏰ ${item.waktuSubmit}</span>
-                  <span>📍 ${item.jarak} m</span>
-                  <span class="${item.synced ? 'text-emerald-400' : 'text-amber-400'}">
+                <p class="text-xs text-slate-400 mt-0.5 truncate">
+                  ${escapeHtml(item.nim)} • <span class="text-amber-400 font-semibold">${escapeHtml(item.section)}</span> (${escapeHtml(item.instrumen)})
+                </p>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-slate-400 mt-1.5">
+                  <span>📅 ${escapeHtml(normalizeDateString(item.tanggal))}</span>
+                  <span>⏰ ${escapeHtml(normalizeTimeString(item.waktuSubmit))}</span>
+                  <span>📍 ${escapeHtml(String(item.jarak))} m</span>
+                  <span class="${item.synced ? 'text-emerald-400 font-semibold' : 'text-amber-400'}">
                     ${item.synced ? '✓ Sheets' : '• Lokal'}
                   </span>
                 </div>
-                ${item.keterangan && item.keterangan !== '-' ? `<p class="mt-1.5 text-xs text-slate-300 bg-slate-800/70 rounded-lg px-2.5 py-1.5">${item.keterangan}</p>` : ''}
+                ${ketHtml}
               </div>
             </div>
-          `;
-        })
-        .join('');
+          </div>
+        `;
+      }).join('');
     }
 
-    // ==================== EKSPOR EXCEL (.XLSX) 4 TAB SECTION ====================
-    // Generator .xlsx murni berbasis JavaScript (Zero-Dependency Fallback) agar 100% selalu membuat 4 tab terpisah
-    function buildNativeMultiTabXlsxBlob(sheetsData) {
-      const encoder = new TextEncoder();
-
-      // Tabel CRC32 standar untuk validitas file ZIP / XLSX
-      const crcTable = new Uint32Array(256);
-      for (let i = 0; i < 256; i++) {
-        let c = i;
-        for (let k = 0; k < 8; k++) {
-          c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-        }
-        crcTable[i] = c;
-      }
-
-      function crc32(bytes) {
-        let crc = 0xFFFFFFFF;
-        for (let i = 0; i < bytes.length; i++) {
-          crc = crcTable[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
-        }
-        return (crc ^ 0xFFFFFFFF) >>> 0;
-      }
-
-      function escapeXml(val) {
-        return String(val ?? '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&apos;');
-      }
-
-      function colLetter(idx) {
-        let s = '';
-        let n = idx + 1;
-        while (n > 0) {
-          const rem = (n - 1) % 26;
-          s = String.fromCharCode(65 + rem) + s;
-          n = Math.floor((n - 1) / 26);
-        }
-        return s;
-      }
-
-      const files = [];
-
-      // 1. [Content_Types].xml
-      const sheetOverrides = sheetsData
-        .map((_, idx) => `<Override PartName="/xl/worksheets/sheet${idx + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`)
-        .join('');
-      files.push({
-        name: '[Content_Types].xml',
-        data: encoder.encode(
-          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
-          `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
-          `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
-          `<Default Extension="xml" ContentType="application/xml"/>` +
-          `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` +
-          sheetOverrides +
-          `</Types>`
-        )
-      });
-
-      // 2. _rels/.rels
-      files.push({
-        name: '_rels/.rels',
-        data: encoder.encode(
-          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
-          `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
-          `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>` +
-          `</Relationships>`
-        )
-      });
-
-      // 3. xl/workbook.xml
-      const sheetTags = sheetsData
-        .map((s, idx) => `<sheet name="${escapeXml(s.name)}" sheetId="${idx + 1}" r:id="rId${idx + 1}"/>`)
-        .join('');
-      files.push({
-        name: 'xl/workbook.xml',
-        data: encoder.encode(
-          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
-          `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
-          `<sheets>${sheetTags}</sheets>` +
-          `</workbook>`
-        )
-      });
-
-      // 4. xl/_rels/workbook.xml.rels
-      const wbRels = sheetsData
-        .map((_, idx) => `<Relationship Id="rId${idx + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${idx + 1}.xml"/>`)
-        .join('');
-      files.push({
-        name: 'xl/_rels/workbook.xml.rels',
-        data: encoder.encode(
-          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
-          `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
-          wbRels +
-          `</Relationships>`
-        )
-      });
-
-      // 5. xl/worksheets/sheet1.xml .. sheet4.xml
-      sheetsData.forEach((sheet, idx) => {
-        const rowsXml = sheet.rows
-          .map((row, rIdx) => {
-            const cellsXml = row
-              .map((cellVal, cIdx) => {
-                const ref = `${colLetter(cIdx)}${rIdx + 1}`;
-                if (typeof cellVal === 'number' && !Number.isNaN(cellVal)) {
-                  return `<c r="${ref}"><v>${cellVal}</v></c>`;
-                }
-                return `<c r="${ref}" t="inlineStr"><is><t>${escapeXml(cellVal)}</t></is></c>`;
-              })
-              .join('');
-            return `<row r="${rIdx + 1}">${cellsXml}</row>`;
-          })
-          .join('');
-
-        files.push({
-          name: `xl/worksheets/sheet${idx + 1}.xml`,
-          data: encoder.encode(
-            `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
-            `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
-            `<sheetData>${rowsXml}</sheetData>` +
-            `</worksheet>`
-          )
-        });
-      });
-
-      // Susun struktur ZIP (Uncompressed / STORE method)
-      const localParts = [];
-      const centralParts = [];
-      let offset = 0;
-
-      files.forEach((f) => {
-        const nameBytes = encoder.encode(f.name);
-        const crc = crc32(f.data);
-        const size = f.data.length;
-
-        const localHeader = new Uint8Array(30 + nameBytes.length);
-        const lv = new DataView(localHeader.buffer);
-        lv.setUint32(0, 0x04034b50, true); // Local file header signature
-        lv.setUint16(4, 20, true);         // Version needed
-        lv.setUint16(6, 0, true);          // Flags
-        lv.setUint16(8, 0, true);          // Compression: 0 (STORE)
-        lv.setUint16(10, 0, true);         // Mod time
-        lv.setUint16(12, 0x0021, true);    // Mod date
-        lv.setUint32(14, crc, true);       // CRC-32
-        lv.setUint32(18, size, true);      // Compressed size
-        lv.setUint32(22, size, true);      // Uncompressed size
-        lv.setUint16(26, nameBytes.length, true);
-        lv.setUint16(28, 0, true);
-        localHeader.set(nameBytes, 30);
-
-        localParts.push(localHeader, f.data);
-
-        const centralHeader = new Uint8Array(46 + nameBytes.length);
-        const cv = new DataView(centralHeader.buffer);
-        cv.setUint32(0, 0x02014b50, true); // Central directory signature
-        cv.setUint16(4, 20, true);
-        cv.setUint16(6, 20, true);
-        cv.setUint16(8, 0, true);
-        cv.setUint16(10, 0, true);
-        cv.setUint16(12, 0, true);
-        cv.setUint16(14, 0x0021, true);
-        cv.setUint32(16, crc, true);
-        cv.setUint32(20, size, true);
-        cv.setUint32(24, size, true);
-        cv.setUint16(28, nameBytes.length, true);
-        cv.setUint16(30, 0, true);
-        cv.setUint16(32, 0, true);
-        cv.setUint16(34, 0, true);
-        cv.setUint16(36, 0, true);
-        cv.setUint32(38, 0, true);
-        cv.setUint32(42, offset, true);
-        centralHeader.set(nameBytes, 46);
-
-        centralParts.push(centralHeader);
-        offset += localHeader.length + size;
-      });
-
-      const centralSize = centralParts.reduce((acc, part) => acc + part.length, 0);
-      const eocd = new Uint8Array(22);
-      const ev = new DataView(eocd.buffer);
-      ev.setUint32(0, 0x06054b50, true);
-      ev.setUint16(4, 0, true);
-      ev.setUint16(6, 0, true);
-      ev.setUint16(8, files.length, true);
-      ev.setUint16(10, files.length, true);
-      ev.setUint32(12, centralSize, true);
-      ev.setUint32(16, offset, true);
-      ev.setUint16(20, 0, true);
-
-      return new Blob([...localParts, ...centralParts, eocd], {
-        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-      });
-    }
-
-    function exportToExcelMultiTab() {
-      const logs = getAttendanceLogs();
-      if (logs.length === 0) {
-        showToast('Belum ada data riwayat untuk diekspor.', 'warning');
+    async function exportToExcel() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum termuat, periksa koneksi internet.', 'error');
         return;
       }
 
+      // Tarik data terbaru langsung dari 4 tab Google Sheets sebelum membuat file Excel
+      if (appConfig.scriptUrl) {
+        showToast('Mengambil data terbaru dari Google Sheets...', 'info');
+        await syncFromGoogleSheets(true);
+      }
+
+      if (attendanceLogs.length === 0) {
+        showToast('Belum ada data untuk diekspor.', 'info');
+        return;
+      }
+
+      const wb = XLSX.utils.book_new();
       const sections = ['Brass', 'Battery', 'Pit', 'Color Guard'];
-      const headers = [
-        'No',
-        'Tanggal',
-        'Waktu Submit',
-        'NIM',
-        'Nama Lengkap',
-        'Section',
-        'Instrumen / Peran',
-        'Status Kehadiran',
-        'Koordinat GPS',
-        'Jarak dari GOR (m)',
-        'Link Foto Bukti',
-        'Keterangan'
-      ];
 
-      const sheetsData = sections.map((secName) => {
-        const secLogs = logs.filter((item) => item.section === secName);
-        const rows = [headers];
+      sections.forEach(sec => {
+        // Urutkan kronologis (terlama ke terbaru) seperti urutan baris di Google Sheets
+        const rows = attendanceLogs
+          .filter(item => normalizeSectionName(item.section) === sec)
+          .slice()
+          .reverse()
+          .map((item, idx) => ({
+            'No': idx + 1,
+            'Tanggal': normalizeDateString(item.tanggal),
+            'Waktu Submit': normalizeTimeString(item.waktuSubmit),
+            'NIM': item.nim,
+            'Nama Lengkap': item.nama,
+            'Section': sec,
+            'Instrumen / Peran': item.instrumen,
+            'Status Kehadiran': item.status,
+            'Koordinat GPS': item.koordinat,
+            'Jarak dari GOR (m)': item.jarak,
+            'Link Foto Bukti': item.linkFoto || '-',
+            'Keterangan': item.keterangan || '-'
+          }));
 
-        secLogs.forEach((item, idx) => {
-          rows.push([
-            idx + 1,
-            item.tanggal || '-',
-            item.waktuSubmit || '-',
-            item.nim || '-',
-            item.nama || '-',
-            secName,
-            item.instrumen || '-',
-            item.status || 'Hadir',
-            item.koordinat || '-',
-            item.jarak !== undefined && item.jarak !== null ? item.jarak : '-',
-            item.linkFoto || '-',
-            item.keterangan || '-'
-          ]);
-        });
-
-        return { name: secName, rows };
+        const ws = XLSX.utils.json_to_sheet(rows.length > 0 ? rows : [{ 'Info': `Belum ada data pada section ${sec}` }]);
+        XLSX.utils.book_append_sheet(wb, ws, sec);
       });
 
-      const blob = buildNativeMultiTabXlsxBlob(sheetsData);
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `Absensi_Barabas_4_Section_${getTodayDateString()}.xlsx`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-
-      showToast('File Excel (.xlsx) dengan 4 tab section berhasil diunduh!', 'success');
+      const fileName = `Absensi_Barabas_${getTodayDateWIB()}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+      showToast(`Berhasil ekspor ${attendanceLogs.length} data ke ${fileName}`, 'success');
     }
 
-    // ==================== SINKRONISASI RIWAYAT DARI GOOGLE SHEETS ====================
-    function fetchViaJsonp(baseUrl) {
-      return new Promise((resolve, reject) => {
-        const callbackName = 'barabasJsonpCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-        const script = document.createElement('script');
-        const separator = baseUrl.includes('?') ? '&' : '?';
-
-        const cleanup = () => {
-          delete window[callbackName];
-          if (script.parentNode) script.parentNode.removeChild(script);
-        };
-
-        const timer = setTimeout(() => {
-          cleanup();
-          reject(new Error('Timeout menghubungi Google Sheets'));
-        }, 12000);
-
-        window[callbackName] = (data) => {
-          clearTimeout(timer);
-          cleanup();
-          resolve(data);
-        };
-
-        script.onerror = () => {
-          clearTimeout(timer);
-          cleanup();
-          reject(new Error('Gagal memuat skrip Google Apps Script'));
-        };
-
-        script.src = `${baseUrl}${separator}callback=${callbackName}&t=${Date.now()}`;
-        document.body.appendChild(script);
-      });
+    // =========================================================================
+    // 9. PENGATURAN & UTILITAS UI
+    // =========================================================================
+    function loadSettingsInputs() {
+      document.getElementById('settingScriptUrl').value = appConfig.scriptUrl || '';
+      document.getElementById('settingLat').value = appConfig.targetLat;
+      document.getElementById('settingLng').value = appConfig.targetLng;
     }
 
-    async function syncFromGoogleSheets(showNotification = false) {
-      if (!appConfig.scriptUrl || !appConfig.scriptUrl.startsWith('http')) {
-        if (showNotification) {
-          showToast('URL Google Apps Script belum diatur di menu Pengaturan HP ini.', 'warning');
-        }
-        return;
-      }
-
-      const icon = document.getElementById('syncSheetsIcon');
-      if (icon) icon.classList.add('animate-spin');
-
-      try {
-        let result = null;
-        try {
-          const response = await fetch(appConfig.scriptUrl, { method: 'GET', redirect: 'follow' });
-          result = await response.json();
-        } catch (fetchErr) {
-          // Jalur cadangan JSONP jika browser HP memblokir redirect fetch lintas domain
-          result = await fetchViaJsonp(appConfig.scriptUrl);
-        }
-
-        if (result && result.status === 'success' && Array.isArray(result.records)) {
-          const existingLogs = getAttendanceLogs();
-          const photoCacheMap = new Map();
-
-          // Normalisasi format tanggal/jam lama agar tetap cocok dengan preview foto lokal
-          const normalizeDate = (v) => {
-            const s = String(v || '-').trim();
-            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-            const parsed = new Date(s);
-            if (!Number.isNaN(parsed.getTime())) {
-              const y = parsed.getFullYear();
-              const m = String(parsed.getMonth() + 1).padStart(2, '0');
-              const d = String(parsed.getDate()).padStart(2, '0');
-              return `${y}-${m}-${d}`;
-            }
-            return s;
-          };
-
-          const normalizeTime = (v) => {
-            const s = String(v || '-').trim();
-            const match = s.match(/(\d{2}:\d{2}:\d{2})/);
-            return match ? match[1] : s;
-          };
-
-          existingLogs.forEach((item) => {
-            if (item.photoPreview) {
-              const normKey = `${normalizeDate(item.tanggal)}_${item.nim}_${item.section}_${normalizeTime(item.waktuSubmit)}`;
-              photoCacheMap.set(normKey, item.photoPreview);
-            }
-          });
-
-          // Jadikan data dari Google Sheets sebagai acuan utama agar jumlah sama di semua perangkat
-          const cloudRecords = result.records.map((cloudItem, idx) => {
-            const normTgl = normalizeDate(cloudItem.tanggal);
-            const normWkt = normalizeTime(cloudItem.waktuSubmit);
-            const normKey = `${normTgl}_${cloudItem.nim}_${cloudItem.section}_${normWkt}`;
-
-            return {
-              id: Date.now() + idx,
-              tanggal: normTgl,
-              waktuSubmit: normWkt,
-              nim: cloudItem.nim,
-              nama: cloudItem.nama,
-              section: cloudItem.section,
-              instrumen: cloudItem.instrumen,
-              status: cloudItem.status,
-              koordinat: cloudItem.koordinat,
-              jarak: cloudItem.jarak,
-              linkFoto: cloudItem.linkFoto,
-              photoPreview: photoCacheMap.get(normKey) || '',
-              keterangan: cloudItem.keterangan,
-              synced: true
-            };
-          });
-
-          // Pertahankan hanya data lokal yang belum terkirim ke server (offline)
-          const unsyncedLocal = existingLogs.filter((item) => item.synced === false);
-
-          const mergedList = [...unsyncedLocal, ...cloudRecords].sort((a, b) => {
-            const dtA = `${a.tanggal} ${a.waktuSubmit}`;
-            const dtB = `${b.tanggal} ${b.waktuSubmit}`;
-            return dtB.localeCompare(dtA);
-          });
-
-          localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(mergedList));
-          updateRiwayatBadge();
-          renderRiwayat();
-
-          if (showNotification) {
-            showToast(`Berhasil sinkron ${cloudRecords.length} data dari Google Sheets!`, 'success');
-          }
-        } else if (showNotification) {
-          showToast('Respons Google Sheets belum sesuai. Pastikan Apps Script sudah di-Deploy versi terbaru.', 'warning');
-        }
-      } catch (err) {
-        console.error('Gagal sinkron dari Google Sheets:', err);
-        if (showNotification) {
-          showToast('Gagal menarik data. Pastikan kode Apps Script terbaru (dengan doGet) sudah di-Deploy.', 'error');
-        }
-      } finally {
-        if (icon) icon.classList.remove('animate-spin');
-      }
+    function saveScriptSettings() {
+      const urlVal = document.getElementById('settingScriptUrl').value.trim();
+      appConfig.scriptUrl = urlVal;
+      persistConfig();
+      showToast('URL Apps Script berhasil disimpan!', 'success');
+      if (urlVal) syncFromGoogleSheets();
     }
 
-    // ==================== PENGATURAN ADMIN ====================
-    function loadConfig() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.CONFIG));
-        if (saved) {
-          appConfig = { ...appConfig, ...saved };
-        }
-        if (!appConfig.scriptUrl && DEFAULT_SCRIPT_URL) {
-          appConfig.scriptUrl = DEFAULT_SCRIPT_URL;
-        }
-      } catch (e) {
-        console.warn('Gagal memuat konfigurasi:', e);
-      }
-
-      document.getElementById('cfgScriptUrl').value = appConfig.scriptUrl || '';
-      document.getElementById('cfgGorLat').value = appConfig.gorLat;
-      document.getElementById('cfgGorLng').value = appConfig.gorLng;
-      document.getElementById('cfgGorRadius').value = appConfig.gorRadius;
-      document.getElementById('cfgSimMode').checked = !!appConfig.simMode;
-      document.getElementById('cfgAdminPin').value = appConfig.adminPin || '1234';
-
-      updateConnectionPill();
-    }
-
-    function updateConnectionPill() {
-      const pill = document.getElementById('connectionStatusPill');
-      if (appConfig.scriptUrl && appConfig.scriptUrl.startsWith('http')) {
-        pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-        pill.textContent = 'Sheets Terhubung';
-      } else {
-        pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
-        pill.textContent = 'Mode Lokal';
-      }
-    }
-
-    function unlockAdmin() {
-      const entered = document.getElementById('adminPinInput').value.trim();
-      if (entered === String(appConfig.adminPin || '1234')) {
-        document.getElementById('adminLockBox').classList.add('hidden');
-        document.getElementById('adminSettingsPanel').classList.remove('hidden');
-        document.getElementById('adminPinInput').value = '';
-        showToast('Panel pengaturan terbuka.', 'success');
-      } else {
-        showToast('PIN salah! PIN default adalah 1234.', 'error');
-      }
-    }
-
-    function useCurrentLocationAsGOR() {
+    function useCurrentLocationAsTarget() {
       if (currentGPS.lat === null || currentGPS.lng === null) {
-        showToast('Koordinat GPS belum terdeteksi. Pastikan GPS aktif.', 'warning');
+        showToast('GPS belum terkunci, tekan Perbarui GPS dulu.', 'error');
         return;
       }
-      document.getElementById('cfgGorLat').value = currentGPS.lat.toFixed(6);
-      document.getElementById('cfgGorLng').value = currentGPS.lng.toFixed(6);
-      showToast('Koordinat saat ini disalin ke titik GOR.', 'info');
+      document.getElementById('settingLat').value = currentGPS.lat.toFixed(6);
+      document.getElementById('settingLng').value = currentGPS.lng.toFixed(6);
+      showToast('Koordinat GPS saat ini diisikan ke form.', 'info');
     }
 
-    function saveSettings() {
-      const scriptUrl = document.getElementById('cfgScriptUrl').value.trim();
-      const gorLat = parseFloat(document.getElementById('cfgGorLat').value);
-      const gorLng = parseFloat(document.getElementById('cfgGorLng').value);
-      const gorRadius = parseInt(document.getElementById('cfgGorRadius').value, 10);
-      const simMode = document.getElementById('cfgSimMode').checked;
-      const adminPin = document.getElementById('cfgAdminPin').value.trim() || '1234';
+    function saveLocationSettings() {
+      const lat = parseFloat(document.getElementById('settingLat').value);
+      const lng = parseFloat(document.getElementById('settingLng').value);
+      if (isNaN(lat) || isNaN(lng)) {
+        showToast('Format koordinat tidak valid!', 'error');
+        return;
+      }
+      appConfig.targetLat = lat;
+      appConfig.targetLng = lng;
+      persistConfig();
+      refreshGPS();
+      showToast('Titik koordinat latihan disimpan!', 'success');
+    }
 
-      if (Number.isNaN(gorLat) || Number.isNaN(gorLng)) {
-        showToast('Latitude dan Longitude GOR harus berupa angka valid.', 'error');
+    function handleClearLocalCache() {
+      const btn = document.getElementById('clearLocalCacheBtn');
+      if (clearCacheStep === 0) {
+        clearCacheStep = 1;
+        btn.textContent = 'Ketuk Sekali Lagi untuk Konfirmasi Hapus';
+        btn.classList.add('bg-crimson-600', 'text-white');
+        setTimeout(() => {
+          clearCacheStep = 0;
+          btn.textContent = 'Bersihkan Cache Riwayat Lokal';
+          btn.classList.remove('bg-crimson-600', 'text-white');
+        }, 4000);
         return;
       }
 
-      appConfig = {
-        scriptUrl,
-        gorLat,
-        gorLng,
-        gorRadius: Number.isNaN(gorRadius) ? 150 : Math.max(10, gorRadius),
-        simMode,
-        adminPin
+      clearCacheStep = 0;
+      attendanceLogs = [];
+      persistAttendanceLogs();
+      renderRiwayat();
+      btn.textContent = 'Bersihkan Cache Riwayat Lokal';
+      btn.classList.remove('bg-crimson-600', 'text-white');
+      showToast('Cache lokal perangkat berhasil dibersihkan.', 'success');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const colors = {
+        success: 'bg-emerald-600/95 border-emerald-400/50',
+        error: 'bg-crimson-600/95 border-crimson-400/50',
+        info: 'bg-slate-900/95 border-slate-700'
       };
 
-      localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(appConfig));
-      updateConnectionPill();
+      const toast = document.createElement('div');
+      toast.id = 'toast-box';
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold text-white flex items-center justify-between gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span class="text-white">${escapeHtml(message)}</span>`;
 
-      if (currentGPS.lat !== null) {
-        currentGPS.distance = calculateDistanceMeters(
-          currentGPS.lat,
-          currentGPS.lng,
-          appConfig.gorLat,
-          appConfig.gorLng
-        );
-        currentGPS.withinRadius = currentGPS.distance <= appConfig.gorRadius;
-      }
-      updateGPSUI();
-      showToast('Pengaturan berhasil disimpan!', 'success');
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
     }
 
-    function copyAppsScriptCode() {
-      const box = document.getElementById('appsScriptCodeBox');
-      box.select();
-      box.setSelectionRange(0, 99999);
-      try {
-        document.execCommand('copy');
-        showToast('Kode Google Apps Script berhasil disalin!', 'success');
-      } catch {
-        showToast('Gagal menyalin otomatis, silakan blok & salin manual.', 'warning');
-      }
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
     }
 
-    // ==================== NAVIGASI TAB ====================
-    function switchTab(tabName) {
-      const tabs = ['presensi', 'riwayat', 'pengaturan'];
-      tabs.forEach((t) => {
-        const cap = t.charAt(0).toUpperCase() + t.slice(1);
-        const secEl = document.getElementById('tab' + cap);
-        const navEl = document.getElementById('nav' + cap);
-
-        if (t === tabName) {
-          secEl.classList.remove('hidden');
-          navEl.className = 'relative flex flex-col items-center justify-center py-1.5 rounded-xl bg-crimson-600/15 text-crimson-400 border border-crimson-500/30 transition';
-        } else {
-          secEl.classList.add('hidden');
-          navEl.className = 'relative flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 border border-transparent transition';
-        }
-      });
-
-      if (tabName === 'riwayat') {
-        renderRiwayat();
-        syncFromGoogleSheets(false);
+    // =========================================================================
+    // 10. SERVICE WORKER & PROMPT INSTALL PWA ANDROID
+    // =========================================================================
+    function registerServiceWorker() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('Service Worker gagal didaftarkan:', err);
+        });
       }
     }
 
-    // ==================== INISIALISASI APLIKASI ====================
-    window.onload = function () {
-      initThemeMode();
-      setupAndroidPWA();
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const banner = document.getElementById('pwaInstallBanner');
+      if (banner) banner.classList.remove('hidden');
+    });
 
-      const inputTanggal = document.getElementById('inputTanggal');
-      if (inputTanggal) {
-        inputTanggal.value = getTodayDateString();
+    document.getElementById('pwaInstallBtn').addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        document.getElementById('pwaInstallBanner').classList.add('hidden');
       }
-
-      const scriptBox = document.getElementById('appsScriptCodeBox');
-      if (scriptBox) {
-        scriptBox.value = APPS_SCRIPT_TEMPLATE;
-      }
-
-      handleSectionChange();
-      document.getElementById('inputSection').addEventListener('change', handleSectionChange);
-      document.getElementById('inputFoto').addEventListener('change', handlePhotoSelected);
-      document.getElementById('attendanceForm').addEventListener('submit', handleFormSubmit);
-
-      loadConfig();
-      updateLiveClock();
-      setInterval(updateLiveClock, 1000);
-      updateRiwayatBadge();
-      renderRiwayat();
-      syncFromGoogleSheets(false);
-      startGPSTracking();
-    };
+      deferredInstallPrompt = null;
+    });
   </script>
 </body>
 </html>

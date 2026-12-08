@@ -590,7 +590,7 @@
     };
 
     // Tempel URL Web App Google Apps Script (/exec) di bawah ini agar SEMUA HP anggota otomatis terhubung ke Sheets
-    const DEFAULT_SCRIPT_URL = '';
+    const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxWfj0KPk4nkwAH-K46-uHQKv8p5hvyvY-ay8IxQm-jn-pt-UECmir2lHQtIKFVA-1mrg/exec';
 
     // Default koordinat GOR Politeknik Negeri Jember
     let appConfig = {
@@ -715,8 +715,18 @@ function doGet(e) {
       });
     });
 
+    const jsonOutput = JSON.stringify({ status: "success", records: records });
+    const rawCallback = e && e.parameter && e.parameter.callback ? String(e.parameter.callback) : "";
+    const safeCallback = rawCallback.replace(/[^a-zA-Z0-9_$.]/g, "");
+
+    if (safeCallback) {
+      return ContentService
+        .createTextOutput(safeCallback + "(" + jsonOutput + ")")
+        .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+
     return ContentService
-      .createTextOutput(JSON.stringify({ status: "success", records: records }))
+      .createTextOutput(jsonOutput)
       .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService
@@ -1471,6 +1481,39 @@ function doGet(e) {
     }
 
     // ==================== SINKRONISASI RIWAYAT DARI GOOGLE SHEETS ====================
+    function fetchViaJsonp(baseUrl) {
+      return new Promise((resolve, reject) => {
+        const callbackName = 'barabasJsonpCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        const separator = baseUrl.includes('?') ? '&' : '?';
+
+        const cleanup = () => {
+          delete window[callbackName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('Timeout menghubungi Google Sheets'));
+        }, 12000);
+
+        window[callbackName] = (data) => {
+          clearTimeout(timer);
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = () => {
+          clearTimeout(timer);
+          cleanup();
+          reject(new Error('Gagal memuat skrip Google Apps Script'));
+        };
+
+        script.src = `${baseUrl}${separator}callback=${callbackName}&t=${Date.now()}`;
+        document.body.appendChild(script);
+      });
+    }
+
     async function syncFromGoogleSheets(showNotification = false) {
       if (!appConfig.scriptUrl || !appConfig.scriptUrl.startsWith('http')) {
         if (showNotification) {
@@ -1483,10 +1526,16 @@ function doGet(e) {
       if (icon) icon.classList.add('animate-spin');
 
       try {
-        const response = await fetch(appConfig.scriptUrl);
-        const result = await response.json();
+        let result = null;
+        try {
+          const response = await fetch(appConfig.scriptUrl, { method: 'GET', redirect: 'follow' });
+          result = await response.json();
+        } catch (fetchErr) {
+          // Jalur cadangan JSONP jika browser HP memblokir redirect fetch lintas domain
+          result = await fetchViaJsonp(appConfig.scriptUrl);
+        }
 
-        if (result.status === 'success' && Array.isArray(result.records)) {
+        if (result && result.status === 'success' && Array.isArray(result.records)) {
           const existingLogs = getAttendanceLogs();
           const mergedMap = new Map();
 

@@ -133,10 +133,23 @@
       display: none;
     }
     .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-  </style>
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+
+      html:not(.dark) .text-amber-300,
+      html:not(.dark) .text-amber-400 {
+        color: #92400E !important;
+      }
+
+      /* Pastikan teks di dalam notifikasi toast selalu putih bersih */
+      #toast-box,
+      #toast-box *,
+      html:not(.dark) #toast-box,
+      html:not(.dark) #toast-box * {
+        color: #FFFFFF !important;
+      }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between bg-navy-950 text-slate-100 font-sans selection:bg-crimson-600 selection:text-white">
 

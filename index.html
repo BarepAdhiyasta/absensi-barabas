@@ -310,50 +310,23 @@
       <div class="rounded-2xl bg-navy-900/90 border border-slate-800 p-4 shadow-xl space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-bold text-white">Riwayat Presensi Perangkat</h2>
-            <p class="text-xs text-slate-400">Ekspor Excel otomatis membuat 4 halaman/tab per section</p>
+            <h2 class="text-base font-bold text-white">Riwayat Presensi (Lokal & Sheets)</h2>
+            <p class="text-xs text-slate-400">Sinkron data lintas perangkat (Laptop & HP) dari Google Sheets</p>
           </div>
-          <button type="button" onclick="exportToExcelMultiTab()"
-            class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 px-3.5 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-emerald-600/20 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            <span>Ekspor Excel (.xlsx • 4 Tab)</span>
-          </button>
-        </div>
-
-        <!-- Filter Tanggal & Section -->
-        <div class="space-y-2.5 pt-2 border-t border-slate-800">
           <div class="flex items-center gap-2">
-            <input type="date" id="filterTanggal" onchange="renderRiwayat()"
-              class="flex-1 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400" />
-            <button type="button" onclick="resetDateFilter()"
-              class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-300 transition">
-              Semua Tanggal
+            <button type="button" onclick="syncFromGoogleSheets(true)"
+              class="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 px-3 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-sky-600/20 transition">
+              <svg id="syncSheetsIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Sinkron Sheets</span>
             </button>
-          </div>
-
-          <!-- Filter Section Pills -->
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-            <button type="button" onclick="setSectionFilter('ALL')" data-sec-filter="ALL"
-              class="sec-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-crimson-600 text-white shrink-0 transition">
-              Semua
-            </button>
-            <button type="button" onclick="setSectionFilter('Brass')" data-sec-filter="Brass"
-              class="sec-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0 transition">
-              Brass
-            </button>
-            <button type="button" onclick="setSectionFilter('Battery')" data-sec-filter="Battery"
-              class="sec-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0 transition">
-              Battery
-            </button>
-            <button type="button" onclick="setSectionFilter('Pit')" data-sec-filter="Pit"
-              class="sec-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0 transition">
-              Pit
-            </button>
-            <button type="button" onclick="setSectionFilter('Color Guard')" data-sec-filter="Color Guard"
-              class="sec-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0 transition">
-              Color Guard
+            <button type="button" onclick="exportToExcelMultiTab()"
+              class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 px-3 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-emerald-600/20 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Ekspor Excel (.xlsx • 4 Tab)</span>
             </button>
           </div>
         </div>
@@ -375,6 +348,40 @@
           <div class="rounded-xl bg-sky-500/10 border border-sky-500/30 p-2">
             <div id="statIzin" class="text-base font-extrabold text-sky-400">0</div>
             <div class="text-[10px] text-sky-300/80">Izin/Sakit</div>
+          </div>
+        </div>
+
+        <!-- Filter Tanggal & Section -->
+        <div class="space-y-2.5 pt-1 border-t border-slate-800/80">
+          <div class="flex items-center gap-2">
+            <input type="date" id="filterTanggal" onchange="renderRiwayat()"
+              class="flex-1 rounded-xl bg-slate-800/90 border border-slate-700 px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-crimson-500" />
+            <button type="button" onclick="resetDateFilter()"
+              class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 text-xs font-bold text-slate-300 transition">
+              Semua Tanggal
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button type="button" data-sec-filter="ALL" onclick="setSectionFilter('ALL')"
+              class="sec-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-crimson-600 text-white shrink-0 transition">
+              Semua
+            </button>
+            <button type="button" data-sec-filter="Brass" onclick="setSectionFilter('Brass')"
+              class="sec-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0 transition">
+              Brass
+            </button>
+            <button type="button" data-sec-filter="Battery" onclick="setSectionFilter('Battery')"
+              class="sec-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0 transition">
+              Battery
+            </button>
+            <button type="button" data-sec-filter="Pit" onclick="setSectionFilter('Pit')"
+              class="sec-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0 transition">
+              Pit
+            </button>
+            <button type="button" data-sec-filter="Color Guard" onclick="setSectionFilter('Color Guard')"
+              class="sec-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 shrink-0 transition">
+              Color Guard
+            </button>
           </div>
         </div>
       </div>
@@ -582,9 +589,12 @@
       ]
     };
 
+    // Tempel URL Web App Google Apps Script (/exec) di bawah ini agar SEMUA HP anggota otomatis terhubung ke Sheets
+    const DEFAULT_SCRIPT_URL = '';
+
     // Default koordinat GOR Politeknik Negeri Jember
     let appConfig = {
-      scriptUrl: '',
+      scriptUrl: DEFAULT_SCRIPT_URL,
       gorLat: -8.157576,
       gorLng: 113.722826,
       gorRadius: 150,
@@ -592,6 +602,7 @@
       adminPin: '1234'
     };
 
+    // State runtime GPS, foto terkompresi, dan filter riwayat
     let currentGPS = {
       lat: null,
       lng: null,
@@ -599,23 +610,21 @@
       withinRadius: false,
       error: null
     };
-
     let compressedPhotoData = null;
     let watchId = null;
     let activeSectionFilter = 'ALL';
 
-    // Template Google Apps Script untuk 4 Tab Section dalam 1 Spreadsheet
+    // Template kode Google Apps Script (4 Tab Section + Sync doGet)
     const APPS_SCRIPT_TEMPLATE = `const FOLDER_FOTO_ID = ""; // Opsional: isi ID folder Google Drive khusus foto bukti
+const ALLOWED_SECTIONS = ["Brass", "Battery", "Pit", "Color Guard"];
 
 function doPost(e) {
   try {
     const data = JSON.parse(e.postData.contents);
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    
-    const allowedSections = ["Brass", "Battery", "Pit", "Color Guard"];
-    const targetTab = allowedSections.includes(data.section) ? data.section : "Brass";
+    const targetTab = ALLOWED_SECTIONS.includes(data.section) ? data.section : "Brass";
     let sheet = ss.getSheetByName(targetTab);
-    
+
     if (!sheet) {
       sheet = ss.insertSheet(targetTab);
       sheet.appendRow([
@@ -662,6 +671,52 @@ function doPost(e) {
 
     return ContentService
       .createTextOutput(JSON.stringify({ status: "success", tab: targetTab, no: nextNo }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet(e) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const records = [];
+
+    ALLOWED_SECTIONS.forEach(function(secName) {
+      const sheet = ss.getSheetByName(secName);
+      if (!sheet) return;
+      const lastRow = sheet.getLastRow();
+      if (lastRow < 2) return;
+
+      const values = sheet.getRange(2, 1, lastRow - 1, 12).getValues();
+      values.forEach(function(row) {
+        const tgl = row[1] instanceof Date
+          ? Utilities.formatDate(row[1], "Asia/Jakarta", "yyyy-MM-dd")
+          : String(row[1] || "-");
+        const wkt = row[2] instanceof Date
+          ? Utilities.formatDate(row[2], "Asia/Jakarta", "HH:mm:ss")
+          : String(row[2] || "-");
+
+        records.push({
+          tanggal: tgl,
+          waktuSubmit: wkt,
+          nim: String(row[3] || "-"),
+          nama: String(row[4] || "-"),
+          section: String(row[5] || secName),
+          instrumen: String(row[6] || "-"),
+          status: String(row[7] || "Hadir"),
+          koordinat: String(row[8] || "-"),
+          jarak: row[9] === "" || row[9] === null ? "-" : row[9],
+          linkFoto: String(row[10] || "-"),
+          keterangan: String(row[11] || "-")
+        });
+      });
+    });
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "success", records: records }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService
@@ -1362,6 +1417,7 @@ function doPost(e) {
         return;
       }
 
+      const sections = ['Brass', 'Battery', 'Pit', 'Color Guard'];
       const headers = [
         'No',
         'Tanggal',
@@ -1377,10 +1433,10 @@ function doPost(e) {
         'Keterangan'
       ];
 
-      const sections = ['Brass', 'Battery', 'Pit', 'Color Guard'];
       const sheetsData = sections.map((secName) => {
         const secLogs = logs.filter((item) => item.section === secName);
         const rows = [headers];
+
         secLogs.forEach((item, idx) => {
           rows.push([
             idx + 1,
@@ -1388,55 +1444,104 @@ function doPost(e) {
             item.waktuSubmit || '-',
             item.nim || '-',
             item.nama || '-',
-            item.section || secName,
+            secName,
             item.instrumen || '-',
             item.status || 'Hadir',
             item.koordinat || '-',
-            typeof item.jarak === 'number' ? item.jarak : (item.jarak || '-'),
+            item.jarak !== undefined && item.jarak !== null ? item.jarak : '-',
             item.linkFoto || '-',
             item.keterangan || '-'
           ]);
         });
+
         return { name: secName, rows };
       });
 
-      const fileName = `Absensi_Barabas_4_Section_${getTodayDateString()}.xlsx`;
+      const blob = buildNativeMultiTabXlsxBlob(sheetsData);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Absensi_Barabas_4_Section_${getTodayDateString()}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
 
-      // Gunakan SheetJS jika tersedia, atau gunakan generator .xlsx bawaan
-      if (typeof XLSX !== 'undefined') {
-        const wb = XLSX.utils.book_new();
-        sheetsData.forEach((s) => {
-          const ws = XLSX.utils.aoa_to_sheet(s.rows);
-          ws['!cols'] = [
-            { wch: 5 },  // No
-            { wch: 13 }, // Tanggal
-            { wch: 14 }, // Waktu Submit
-            { wch: 15 }, // NIM
-            { wch: 24 }, // Nama Lengkap
-            { wch: 14 }, // Section
-            { wch: 22 }, // Instrumen / Peran
-            { wch: 17 }, // Status Kehadiran
-            { wch: 24 }, // Koordinat GPS
-            { wch: 18 }, // Jarak dari GOR (m)
-            { wch: 28 }, // Link Foto Bukti
-            { wch: 25 }  // Keterangan
-          ];
-          XLSX.utils.book_append_sheet(wb, ws, s.name);
-        });
-        XLSX.writeFile(wb, fileName);
-      } else {
-        const blob = buildNativeMultiTabXlsxBlob(sheetsData);
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = fileName;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
+      showToast('File Excel (.xlsx) dengan 4 tab section berhasil diunduh!', 'success');
+    }
+
+    // ==================== SINKRONISASI RIWAYAT DARI GOOGLE SHEETS ====================
+    async function syncFromGoogleSheets(showNotification = false) {
+      if (!appConfig.scriptUrl || !appConfig.scriptUrl.startsWith('http')) {
+        if (showNotification) {
+          showToast('URL Google Apps Script belum diatur di menu Pengaturan HP ini.', 'warning');
+        }
+        return;
       }
 
-      showToast(`Unduh selesai: ${fileName} (4 Tab Section)!`, 'success');
+      const icon = document.getElementById('syncSheetsIcon');
+      if (icon) icon.classList.add('animate-spin');
+
+      try {
+        const response = await fetch(appConfig.scriptUrl);
+        const result = await response.json();
+
+        if (result.status === 'success' && Array.isArray(result.records)) {
+          const existingLogs = getAttendanceLogs();
+          const mergedMap = new Map();
+
+          // Masukkan data lokal terlebih dahulu agar preview foto perangkat tetap terjaga
+          existingLogs.forEach((item) => {
+            const key = `${item.tanggal}_${item.nim}_${item.section}_${item.waktuSubmit}`;
+            mergedMap.set(key, item);
+          });
+
+          // Gabungkan data dari Google Sheets (hasil input dari laptop maupun HP lain)
+          result.records.forEach((cloudItem, idx) => {
+            const key = `${cloudItem.tanggal}_${cloudItem.nim}_${cloudItem.section}_${cloudItem.waktuSubmit}`;
+            const localMatch = mergedMap.get(key);
+            mergedMap.set(key, {
+              id: localMatch ? localMatch.id : Date.now() + idx,
+              tanggal: cloudItem.tanggal,
+              waktuSubmit: cloudItem.waktuSubmit,
+              nim: cloudItem.nim,
+              nama: cloudItem.nama,
+              section: cloudItem.section,
+              instrumen: cloudItem.instrumen,
+              status: cloudItem.status,
+              koordinat: cloudItem.koordinat,
+              jarak: cloudItem.jarak,
+              linkFoto: cloudItem.linkFoto,
+              photoPreview: localMatch ? localMatch.photoPreview : '',
+              keterangan: cloudItem.keterangan,
+              synced: true
+            });
+          });
+
+          const mergedList = Array.from(mergedMap.values()).sort((a, b) => {
+            const dtA = `${a.tanggal} ${a.waktuSubmit}`;
+            const dtB = `${b.tanggal} ${b.waktuSubmit}`;
+            return dtB.localeCompare(dtA);
+          });
+
+          localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(mergedList));
+          updateRiwayatBadge();
+          renderRiwayat();
+
+          if (showNotification) {
+            showToast(`Berhasil sinkron ${result.records.length} data dari Google Sheets!`, 'success');
+          }
+        } else if (showNotification) {
+          showToast('Respons Google Sheets belum sesuai. Pastikan Apps Script sudah di-Deploy versi terbaru.', 'warning');
+        }
+      } catch (err) {
+        console.error('Gagal sinkron dari Google Sheets:', err);
+        if (showNotification) {
+          showToast('Gagal menarik data. Pastikan kode Apps Script terbaru (dengan doGet) sudah di-Deploy.', 'error');
+        }
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+      }
     }
 
     // ==================== PENGATURAN ADMIN ====================
@@ -1445,6 +1550,9 @@ function doPost(e) {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.CONFIG));
         if (saved) {
           appConfig = { ...appConfig, ...saved };
+        }
+        if (!appConfig.scriptUrl && DEFAULT_SCRIPT_URL) {
+          appConfig.scriptUrl = DEFAULT_SCRIPT_URL;
         }
       } catch (e) {
         console.warn('Gagal memuat konfigurasi:', e);
@@ -1562,6 +1670,7 @@ function doPost(e) {
 
       if (tabName === 'riwayat') {
         renderRiwayat();
+        syncFromGoogleSheets(false);
       }
     }
 
@@ -1587,6 +1696,7 @@ function doPost(e) {
       setInterval(updateLiveClock, 1000);
       updateRiwayatBadge();
       renderRiwayat();
+      syncFromGoogleSheets(false);
       startGPSTracking();
     };
   </script>

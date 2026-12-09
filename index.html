@@ -202,14 +202,14 @@
             Perbarui GPS
           </button>
         </div>
-        <div class="flex items-center justify-between text-xs bg-slate-800/60 rounded-xl p-3 border border-slate-700/80">
-          <div>
-            <p id="gpsStatusText" class="font-semibold text-slate-100">Mendeteksi koordinat...</p>
+        <div class="flex items-center justify-between gap-3 text-xs bg-slate-800/60 rounded-xl p-3 border border-slate-700/80">
+          <div class="min-w-0 flex-1">
+            <p id="gpsStatusText" class="font-semibold text-slate-100 leading-snug">Mendeteksi koordinat...</p>
             <p id="gpsCoordText" class="text-[11px] font-mono text-slate-400 mt-0.5">-</p>
             <p id="gpsTargetText" class="text-[10px] font-mono text-slate-400 mt-0.5">Target: -</p>
           </div>
-          <div class="text-right">
-            <span id="gpsDistanceBadge" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-800 text-amber-400 border border-slate-700">
+          <div class="text-right shrink-0">
+            <span id="gpsDistanceBadge" class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-800 text-amber-400 border border-slate-700">
               -- m
             </span>
           </div>
@@ -741,8 +741,8 @@
         if (badgeEl) {
           badgeEl.textContent = `${dist} m`;
           badgeEl.className = inside
-            ? 'px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/40'
-            : 'px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-crimson-600/20 text-crimson-500 border border-crimson-600/40';
+            ? 'inline-flex items-center justify-center whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/40'
+            : 'inline-flex items-center justify-center whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-crimson-600/20 text-crimson-500 border border-crimson-600/40';
         }
         if (statusEl) {
           statusEl.textContent = inside

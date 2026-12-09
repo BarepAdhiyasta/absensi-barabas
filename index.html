@@ -292,22 +292,53 @@
         <!-- Foto Bukti Latihan -->
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1.5">Foto Bukti Kehadiran (Kamera / Galeri)</label>
-          <div class="rounded-xl border border-dashed border-slate-700 bg-slate-800/60 p-3 text-center">
-            <input type="file" id="inputPhoto" accept="image/*" capture="environment" onchange="handlePhotoSelected(event)" class="hidden" />
-            <div id="photoPreviewWrapper" class="hidden mb-2.5 relative inline-block">
+          <div class="rounded-xl border border-dashed border-slate-700 bg-slate-800/60 p-3 text-center space-y-2.5">
+            <input type="file" id="inputPhoto" accept="image/*" onchange="handlePhotoSelected(event)" class="hidden" />
+
+            <!-- Preview Kamera Langsung (Khusus APK / WebView Android) -->
+            <div id="liveCameraBox" class="hidden space-y-2">
+              <video id="cameraVideoPreview" autoplay playsinline muted class="w-full max-h-64 rounded-xl bg-black object-cover border border-slate-700"></video>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="captureLiveCameraPhoto()"
+                  class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+                  Jepret Foto
+                </button>
+                <button type="button" onclick="switchCameraFacing()"
+                  class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs transition">
+                  Putar Kamera
+                </button>
+                <button type="button" onclick="stopLiveCamera(true)"
+                  class="py-2 px-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-xs transition">
+                  Tutup
+                </button>
+              </div>
+            </div>
+
+            <div id="photoPreviewWrapper" class="hidden relative inline-block">
               <img id="photoPreviewImg" src="" alt="Preview Foto" class="max-h-44 rounded-xl border border-slate-700 mx-auto object-cover" />
-              <button type="button" onclick="clearSelectedPhoto()" class="mt-2 text-xs text-crimson-500 font-semibold hover:underline">
+              <button type="button" onclick="clearSelectedPhoto()" class="mt-2 block mx-auto text-xs text-crimson-500 font-semibold hover:underline">
                 Hapus Foto
               </button>
             </div>
-            <button type="button" onclick="document.getElementById('inputPhoto').click()"
-              class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center justify-center gap-2 transition">
-              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              Ambil / Pilih Foto Bukti
-            </button>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="openLiveCamera()"
+                class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center justify-center gap-1.5 transition">
+                <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span>Buka Kamera</span>
+              </button>
+
+              <button type="button" onclick="document.getElementById('inputPhoto').click()"
+                class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center justify-center gap-1.5 transition">
+                <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>Pilih Galeri</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -528,310 +559,89 @@
 
   <script>
     // =========================================================================
-    // 1. KONFIGURASI DEFAULT & STATE GLOBAL
+    // 5. KAMERA LANGSUNG & KOMPRESI FOTO BUKTI KEHADIRAN
     // =========================================================================
-    // Opsional: Tempel URL Web App Apps Script Anda di bawah agar otomatis aktif di semua HP
-    const DEFAULT_SCRIPT_URL = '';
+    let liveCameraStream = null;
+    let currentFacingMode = 'environment';
 
-    const DEFAULT_CONFIG = {
-      scriptUrl: DEFAULT_SCRIPT_URL,
-      targetLat: -8.159856, // GOR Djoeang 45 Politeknik Negeri Jember
-      targetLng: 113.720610,
-      maxRadius: 150 // Batas maksimal jarak absen Hadir/Terlambat dalam meter
-    };
+    async function openLiveCamera() {
+      const camBox = document.getElementById('liveCameraBox');
+      const videoEl = document.getElementById('cameraVideoPreview');
 
-    const SECTION_INSTRUMENTS = {
-      'Brass': ['Trumpet 1', 'Trumpet 2', 'Mellophone', 'Baritone', 'Euphonium', 'Tuba / Contra'],
-      'Battery': ['Snare Drum', 'Tenor / Quints', 'Bass Drum', 'Cymbals'],
-      'Pit': ['Marimba', 'Vibraphone', 'Xylophone', 'Glockenspiel', 'Timpani', 'Auxiliary Percussion', 'Synth / Bass'],
-      'Color Guard': ['Flag', 'Rifle', 'Sabre', 'Dance / Ensemble']
-    };
-
-    let appConfig = loadConfig();
-    let attendanceLogs = loadAttendanceLogs();
-    let currentGPS = { lat: null, lng: null, distance: null };
-    let compressedPhotoData = '';
-    let activeSectionFilter = 'Semua';
-    let isSubmittingForm = false;
-    let lastSubKey = '';
-    let lastSubTime = 0;
-    let clearCacheStep = 0;
-    let deferredInstallPrompt = null;
-
-    // =========================================================================
-    // 2. INISIALISASI HALAMAN, TEMA DARK/LIGHT & JAM WIB
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      initThemeMode();
-      onSectionChange();
-      loadSettingsInputs();
-      renderRiwayat();
-      startLiveClock();
-      refreshGPS(false);
-      registerServiceWorker();
-
-      if (appConfig.scriptUrl) {
-        syncFromGoogleSheets(true);
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Membuka pemilih kamera/galeri HP...', 'info');
+        document.getElementById('inputPhoto').click();
+        return;
       }
-    });
 
-    function initThemeMode() {
-      const savedTheme = localStorage.getItem('barabas_theme') || 'dark';
-      applyThemeMode(savedTheme === 'dark');
-    }
+      stopLiveCamera(false);
 
-    function toggleThemeMode() {
-      const isCurrentlyDark = document.documentElement.classList.contains('dark');
-      const nextDark = !isCurrentlyDark;
-      localStorage.setItem('barabas_theme', nextDark ? 'dark' : 'light');
-      applyThemeMode(nextDark);
-      showToast(nextDark ? 'Dark Mode aktif' : 'Light Mode aktif', 'info');
-    }
-
-    function applyThemeMode(isDark) {
-      const htmlEl = document.documentElement;
-      const sunIcon = document.getElementById('themeSunIcon');
-      const moonIcon = document.getElementById('themeMoonIcon');
-      const metaTheme = document.getElementById('metaThemeColor');
-
-      if (isDark) {
-        htmlEl.classList.add('dark');
-        if (sunIcon) sunIcon.classList.remove('hidden');
-        if (moonIcon) moonIcon.classList.add('hidden');
-        if (metaTheme) metaTheme.setAttribute('content', '#0F172A');
-      } else {
-        htmlEl.classList.remove('dark');
-        if (sunIcon) sunIcon.classList.add('hidden');
-        if (moonIcon) moonIcon.classList.remove('hidden');
-        if (metaTheme) metaTheme.setAttribute('content', '#FFFFFF');
-      }
-    }
-
-    function startLiveClock() {
-      const update = () => {
-        const now = new Date();
-        const timeStr = now.toLocaleTimeString('id-ID', {
-          timeZone: 'Asia/Jakarta',
-          hour12: false,
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit'
+      try {
+        liveCameraStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: currentFacingMode },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          },
+          audio: false
         });
-        const clockEl = document.getElementById('liveClock');
-        if (clockEl) clockEl.textContent = `${timeStr.replace(/\./g, ':')} WIB`;
-      };
-      update();
-      setInterval(update, 1000);
-    }
-
-    function getTodayDateWIB() {
-      const parts = new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Asia/Jakarta',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
-      }).formatToParts(new Date());
-      const y = parts.find((p) => p.type === 'year').value;
-      const m = parts.find((p) => p.type === 'month').value;
-      const d = parts.find((p) => p.type === 'day').value;
-      return `${y}-${m}-${d}`;
-    }
-
-    function getCurrentTimeWIB() {
-      return new Date().toLocaleTimeString('id-ID', {
-        timeZone: 'Asia/Jakarta',
-        hour12: false,
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-      }).replace(/\./g, ':');
-    }
-
-    // =========================================================================
-    // 3. NAVIGASI TAB & DROPDOWN SECTION
-    // =========================================================================
-    function switchTab(tabName) {
-      ['presensi', 'riwayat', 'pengaturan'].forEach((t) => {
-        const sectionEl = document.getElementById(`tab-${t}`);
-        const navBtn = document.getElementById(`nav-${t}`);
-        if (!sectionEl || !navBtn) return;
-
-        if (t === tabName) {
-          sectionEl.classList.remove('hidden');
-          navBtn.classList.add('bg-crimson-600/15', 'border', 'border-crimson-600/40', 'text-white');
-          navBtn.classList.remove('text-slate-400');
-        } else {
-          sectionEl.classList.add('hidden');
-          navBtn.classList.remove('bg-crimson-600/15', 'border', 'border-crimson-600/40', 'text-white');
-          navBtn.classList.add('text-slate-400');
-        }
-      });
-
-      if (tabName === 'riwayat') {
-        renderRiwayat();
+        videoEl.srcObject = liveCameraStream;
+        await videoEl.play();
+        camBox.classList.remove('hidden');
+      } catch (err) {
+        console.warn('getUserMedia gagal, fallback ke input file:', err);
+        stopLiveCamera(false);
+        showToast('Membuka pemilih kamera/galeri HP...', 'info');
+        document.getElementById('inputPhoto').click();
       }
     }
 
-    function onSectionChange() {
-      const sectionSelect = document.getElementById('inputSection');
-      const instrumenSelect = document.getElementById('inputInstrumen');
-      const badgeEl = document.getElementById('headerTargetSection');
-      if (!sectionSelect || !instrumenSelect) return;
-
-      const selectedSection = sectionSelect.value;
-      if (badgeEl) badgeEl.textContent = selectedSection;
-
-      const instruments = SECTION_INSTRUMENTS[selectedSection] || [];
-      instrumenSelect.innerHTML = instruments
-        .map((inst) => `<option value="${escapeHtml(inst)}">${escapeHtml(inst)}</option>`)
-        .join('');
+    function switchCameraFacing() {
+      currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+      openLiveCamera();
     }
 
-    // =========================================================================
-    // 4. GEOLOCATION GPS & VALIDASI RADIUS AREA LATIHAN
-    // =========================================================================
-    function calculateHaversineMeters(lat1, lon1, lat2, lon2) {
-      const R = 6371000;
-      const toRad = (deg) => (deg * Math.PI) / 180;
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
-      const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-        Math.sin(dLon / 2) * Math.sin(dLon / 2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return Math.round(R * c);
-    }
-
-    function refreshGPS(manual = false) {
-      const statusText = document.getElementById('gpsStatusText');
-      const coordText = document.getElementById('gpsCoordText');
-      const targetText = document.getElementById('gpsTargetText');
-      const distBadge = document.getElementById('gpsDistanceBadge');
-      const dot = document.getElementById('gpsStatusDot');
-      const maxRad = Number(appConfig.maxRadius) || 150;
-
-      if (targetText) {
-        targetText.textContent = `Target: ${Number(appConfig.targetLat).toFixed(6)}, ${Number(appConfig.targetLng).toFixed(6)} (Maks ${maxRad} m)`;
-      }
-
-      if (!navigator.geolocation) {
-        statusText.textContent = 'Browser tidak mendukung GPS';
-        updateSubmitRestrictionState();
+    function captureLiveCameraPhoto() {
+      const videoEl = document.getElementById('cameraVideoPreview');
+      if (!videoEl || !videoEl.videoWidth) {
+        showToast('Kamera belum siap, tunggu sebentar...', 'info');
         return;
       }
 
-      statusText.textContent = 'Mencari titik koordinat...';
+      const canvas = document.createElement('canvas');
+      const maxW = 800;
+      const scale = videoEl.videoWidth > maxW ? maxW / videoEl.videoWidth : 1;
+      canvas.width = Math.round(videoEl.videoWidth * scale);
+      canvas.height = Math.round(videoEl.videoHeight * scale);
 
-      const onGpsSuccess = (pos) => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-        const dist = calculateHaversineMeters(lat, lng, appConfig.targetLat, appConfig.targetLng);
+      const ctx = canvas.getContext('2d');
+      if (currentFacingMode === 'user') {
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
 
-        currentGPS = { lat, lng, distance: dist };
-        statusText.textContent = dist <= maxRad
-          ? 'Berada di Area Latihan'
-          : `Di Luar Radius Latihan (Maks ${maxRad} m)`;
-        coordText.textContent = `Anda: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-        if (targetText) {
-          targetText.textContent = `Target: ${Number(appConfig.targetLat).toFixed(6)}, ${Number(appConfig.targetLng).toFixed(6)} (Maks ${maxRad} m)`;
-        }
-        distBadge.textContent = `${dist} m`;
+      compressedPhotoData = canvas.toDataURL('image/jpeg', 0.72);
+      document.getElementById('photoPreviewImg').src = compressedPhotoData;
+      document.getElementById('photoPreviewWrapper').classList.remove('hidden');
 
-        dot.classList.remove('bg-amber-400', 'bg-crimson-600', 'bg-emerald-500');
-        dot.classList.add(dist <= maxRad ? 'bg-emerald-500' : 'bg-crimson-600');
-
-        updateSubmitRestrictionState();
-
-        if (manual) {
-          showToast(`GPS diperbarui (${dist} m dari titik target)`, 'info');
-        }
-      };
-
-      const onGpsFinalError = (err) => {
-        const msg = (err.message || '').toLowerCase();
-        const isPolicyBlocked = msg.includes('permissions policy');
-
-        dot.classList.remove('bg-emerald-500', 'bg-amber-400', 'bg-crimson-600');
-        dot.classList.add('bg-amber-400');
-
-        if (isPolicyBlocked) {
-          statusText.textContent = 'GPS diblokir di mode Preview';
-          coordText.textContent = 'Buka via GitHub Pages / APK Android untuk memakai GPS';
-        } else if (err.code === 1) {
-          statusText.textContent = 'Izin lokasi ditolak / belum aktif';
-          coordText.textContent = 'Aktifkan izin Lokasi di pengaturan browser / HP';
-        } else if (err.code === 2) {
-          statusText.textContent = 'Sinyal lokasi tidak tersedia';
-          coordText.textContent = 'Pastikan fitur Lokasi (GPS) di HP/Laptop menyala';
-        } else {
-          statusText.textContent = 'Waktu pencarian GPS habis (Timeout)';
-          coordText.textContent = 'Coba di area terbuka atau tekan Perbarui GPS';
-        }
-        distBadge.textContent = '-- m';
-        updateSubmitRestrictionState();
-      };
-
-      // Tahap 1: Coba satelit GPS presisi tinggi; jika timeout, otomatis fallback ke lokasi jaringan/Wi-Fi
-      navigator.geolocation.getCurrentPosition(
-        onGpsSuccess,
-        (err) => {
-          if (err.code === 3 || err.code === 2) {
-            statusText.textContent = 'Mencari lokasi via jaringan...';
-            navigator.geolocation.getCurrentPosition(
-              onGpsSuccess,
-              onGpsFinalError,
-              { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
-            );
-          } else {
-            onGpsFinalError(err);
-          }
-        },
-        { enableHighAccuracy: true, timeout: 8000, maximumAge: 15000 }
-      );
+      stopLiveCamera(true);
+      showToast('Foto bukti berhasil diambil!', 'success');
     }
 
-    function updateSubmitRestrictionState() {
-      const statusRadio = document.querySelector('input[name="statusKehadiran"]:checked');
-      const status = statusRadio ? statusRadio.value : 'Hadir';
-      const isPresenceStatus = (status === 'Hadir' || status === 'Terlambat');
-      const maxRad = Number(appConfig.maxRadius) || 150;
-      const warningBox = document.getElementById('radiusWarningBox');
-      const warningText = document.getElementById('radiusWarningText');
-      const submitBtn = document.getElementById('submitAttendanceBtn');
-
-      if (!warningBox || !submitBtn) return;
-
-      // Status Izin / Sakit diperbolehkan dikirim dari luar area latihan
-      if (!isPresenceStatus) {
-        warningBox.classList.add('hidden');
-        if (!isSubmittingForm) {
-          submitBtn.classList.remove('opacity-50');
-        }
-        return;
+    function stopLiveCamera(hideBox = true) {
+      if (liveCameraStream) {
+        liveCameraStream.getTracks().forEach((track) => track.stop());
+        liveCameraStream = null;
       }
-
-      if (currentGPS.lat === null || currentGPS.distance === null) {
-        warningBox.classList.remove('hidden');
-        if (warningText) {
-          warningText.textContent = `GPS belum aktif. Aktifkan lokasi HP & tekan "Perbarui GPS" untuk absen ${status}.`;
-        }
-        if (!isSubmittingForm) submitBtn.classList.add('opacity-50');
-      } else if (currentGPS.distance > maxRad) {
-        warningBox.classList.remove('hidden');
-        if (warningText) {
-          warningText.textContent = `Jarak Anda ${currentGPS.distance} m dari titik latihan (batas maksimal ${maxRad} m). Absen ${status} dikunci di luar area GOR.`;
-        }
-        if (!isSubmittingForm) submitBtn.classList.add('opacity-50');
-      } else {
-        warningBox.classList.add('hidden');
-        if (!isSubmittingForm) submitBtn.classList.remove('opacity-50');
+      const videoEl = document.getElementById('cameraVideoPreview');
+      if (videoEl) videoEl.srcObject = null;
+      if (hideBox) {
+        const camBox = document.getElementById('liveCameraBox');
+        if (camBox) camBox.classList.add('hidden');
       }
     }
 
-    // =========================================================================
-    // 5. KOMPRESI FOTO BUKTI KEHADIRAN
-    // =========================================================================
     function handlePhotoSelected(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
@@ -859,6 +669,7 @@
     }
 
     function clearSelectedPhoto() {
+      stopLiveCamera(true);
       compressedPhotoData = '';
       const inputEl = document.getElementById('inputPhoto');
       const wrapEl = document.getElementById('photoPreviewWrapper');

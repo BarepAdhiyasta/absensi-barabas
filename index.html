@@ -722,43 +722,72 @@
       }
 
       statusText.textContent = 'Mencari titik koordinat...';
+
+      const onGpsSuccess = (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const dist = calculateHaversineMeters(lat, lng, appConfig.targetLat, appConfig.targetLng);
+
+        currentGPS = { lat, lng, distance: dist };
+        statusText.textContent = dist <= maxRad
+          ? 'Berada di Area Latihan'
+          : `Di Luar Radius Latihan (Maks ${maxRad} m)`;
+        coordText.textContent = `Anda: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+        if (targetText) {
+          targetText.textContent = `Target: ${Number(appConfig.targetLat).toFixed(6)}, ${Number(appConfig.targetLng).toFixed(6)} (Maks ${maxRad} m)`;
+        }
+        distBadge.textContent = `${dist} m`;
+
+        dot.classList.remove('bg-amber-400', 'bg-crimson-600', 'bg-emerald-500');
+        dot.classList.add(dist <= maxRad ? 'bg-emerald-500' : 'bg-crimson-600');
+
+        updateSubmitRestrictionState();
+
+        if (manual) {
+          showToast(`GPS diperbarui (${dist} m dari titik target)`, 'info');
+        }
+      };
+
+      const onGpsFinalError = (err) => {
+        const msg = (err.message || '').toLowerCase();
+        const isPolicyBlocked = msg.includes('permissions policy');
+
+        dot.classList.remove('bg-emerald-500', 'bg-amber-400', 'bg-crimson-600');
+        dot.classList.add('bg-amber-400');
+
+        if (isPolicyBlocked) {
+          statusText.textContent = 'GPS diblokir di mode Preview';
+          coordText.textContent = 'Buka via GitHub Pages / APK Android untuk memakai GPS';
+        } else if (err.code === 1) {
+          statusText.textContent = 'Izin lokasi ditolak / belum aktif';
+          coordText.textContent = 'Aktifkan izin Lokasi di pengaturan browser / HP';
+        } else if (err.code === 2) {
+          statusText.textContent = 'Sinyal lokasi tidak tersedia';
+          coordText.textContent = 'Pastikan fitur Lokasi (GPS) di HP/Laptop menyala';
+        } else {
+          statusText.textContent = 'Waktu pencarian GPS habis (Timeout)';
+          coordText.textContent = 'Coba di area terbuka atau tekan Perbarui GPS';
+        }
+        distBadge.textContent = '-- m';
+        updateSubmitRestrictionState();
+      };
+
+      // Tahap 1: Coba satelit GPS presisi tinggi; jika timeout, otomatis fallback ke lokasi jaringan/Wi-Fi
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const lat = pos.coords.latitude;
-          const lng = pos.coords.longitude;
-          const dist = calculateHaversineMeters(lat, lng, appConfig.targetLat, appConfig.targetLng);
-
-          currentGPS = { lat, lng, distance: dist };
-          statusText.textContent = dist <= maxRad
-            ? 'Berada di Area Latihan'
-            : `Di Luar Radius Latihan (Maks ${maxRad} m)`;
-          coordText.textContent = `Anda: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-          if (targetText) {
-            targetText.textContent = `Target: ${Number(appConfig.targetLat).toFixed(6)}, ${Number(appConfig.targetLng).toFixed(6)} (Maks ${maxRad} m)`;
-          }
-          distBadge.textContent = `${dist} m`;
-
-          dot.classList.remove('bg-amber-400', 'bg-crimson-600', 'bg-emerald-500');
-          dot.classList.add(dist <= maxRad ? 'bg-emerald-500' : 'bg-crimson-600');
-
-          updateSubmitRestrictionState();
-
-          if (manual) {
-            showToast(`GPS diperbarui (${dist} m dari titik target)`, 'info');
-          }
-        },
+        onGpsSuccess,
         (err) => {
-          const isPolicyBlocked = (err.message || '').toLowerCase().includes('permissions policy');
-          statusText.textContent = isPolicyBlocked
-            ? 'GPS diblokir di mode Preview'
-            : 'Izin lokasi belum aktif';
-          coordText.textContent = isPolicyBlocked
-            ? 'Buka via GitHub Pages / APK Android untuk memakai GPS'
-            : (err.message || 'Gagal membaca GPS');
-          distBadge.textContent = '-- m';
-          updateSubmitRestrictionState();
+          if (err.code === 3 || err.code === 2) {
+            statusText.textContent = 'Mencari lokasi via jaringan...';
+            navigator.geolocation.getCurrentPosition(
+              onGpsSuccess,
+              onGpsFinalError,
+              { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+            );
+          } else {
+            onGpsFinalError(err);
+          }
         },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 15000 }
       );
     }
 
@@ -1358,22 +1387,33 @@
         return;
       }
       showToast('Mengambil koordinat GPS saat ini...', 'info');
+
+      const applyTargetPos = (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        document.getElementById('settingLat').value = lat;
+        document.getElementById('settingLng').value = lng;
+        appConfig.targetLat = lat;
+        appConfig.targetLng = lng;
+        persistConfig();
+        refreshGPS(false);
+        showToast('Titik latihan diperbarui ke posisi GPS Anda saat ini!', 'success');
+      };
+
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const lat = Number(pos.coords.latitude.toFixed(6));
-          const lng = Number(pos.coords.longitude.toFixed(6));
-          document.getElementById('settingLat').value = lat;
-          document.getElementById('settingLng').value = lng;
-          appConfig.targetLat = lat;
-          appConfig.targetLng = lng;
-          persistConfig();
-          refreshGPS(false);
-          showToast('Titik latihan diperbarui ke posisi GPS Anda saat ini!', 'success');
-        },
+        applyTargetPos,
         (err) => {
-          showToast(`Gagal mengambil lokasi GPS: ${err.message}`, 'error');
+          if (err.code === 3 || err.code === 2) {
+            navigator.geolocation.getCurrentPosition(
+              applyTargetPos,
+              (fallbackErr) => showToast(`Gagal mengambil lokasi GPS: ${fallbackErr.message}`, 'error'),
+              { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+            );
+          } else {
+            showToast(`Gagal mengambil lokasi GPS: ${err.message}`, 'error');
+          }
         },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 15000 }
       );
     }
 

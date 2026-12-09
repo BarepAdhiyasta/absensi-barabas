@@ -295,7 +295,7 @@
           <div class="rounded-xl border border-dashed border-slate-700 bg-slate-800/60 p-3 text-center space-y-2.5">
             <input type="file" id="inputPhoto" accept="image/*" onchange="handlePhotoSelected(event)" class="hidden" />
 
-            <!-- Preview Kamera Langsung (Khusus APK / WebView Android) -->
+            <!-- Preview Kamera Langsung (jika browser/WebView mendukung getUserMedia) -->
             <div id="liveCameraBox" class="hidden space-y-2">
               <video id="cameraVideoPreview" autoplay playsinline muted class="w-full max-h-64 rounded-xl bg-black object-cover border border-slate-700"></video>
               <div class="grid grid-cols-3 gap-2">
@@ -339,6 +339,7 @@
                 <span>Pilih Galeri</span>
               </button>
             </div>
+            <p class="text-[10px] text-slate-400">Di aplikasi Android, pilih ikon <strong>Kamera</strong> pada pop-up untuk memotret langsung.</p>
           </div>
         </div>
 
@@ -559,7 +560,299 @@
 
   <script>
     // =========================================================================
-    // 5. KAMERA LANGSUNG & KOMPRESI FOTO BUKTI KEHADIRAN
+    // 1. KONFIGURASI DEFAULT, DATA INSTRUMEN & STATE GLOBAL
+    // =========================================================================
+    const DEFAULT_CONFIG = {
+      scriptUrl: '', // Opsional: isi URL .../exec di sini agar otomatis terisi di semua HP
+      targetLat: -8.159856, // Titik GOR Djoeang 45 Politeknik Negeri Jember
+      targetLng: 113.720610,
+      maxRadius: 150
+    };
+
+    const INSTRUMENTS_MAP = {
+      'Brass': ['Trumpet 1', 'Trumpet 2', 'Mellophone', 'Baritone', 'Tuba / Contra', 'Lainnya (Brass)'],
+      'Battery': ['Snare Drum', 'Tenor / Quint', 'Bass Drum 1', 'Bass Drum 2', 'Bass Drum 3', 'Bass Drum 4', 'Bass Drum 5', 'Cymbals'],
+      'Pit': ['Marimba', 'Vibraphone', 'Xylophone', 'Glockenspiel', 'Timpani', 'Drumset / Aux Percussion'],
+      'Color Guard': ['Flag', 'Rifle', 'Sabre', 'Dance / Movement']
+    };
+
+    let appConfig = loadConfig();
+    let attendanceLogs = loadAttendanceLogs();
+    let activeSectionFilter = 'Semua';
+    let compressedPhotoData = '';
+    let currentGPS = { lat: null, lng: null, distance: null };
+    let isSubmittingForm = false;
+    let lastSubKey = '';
+    let lastSubTime = 0;
+    let clearCacheStep = 0;
+    let deferredInstallPrompt = null;
+
+    // =========================================================================
+    // 2. INISIALISASI APLIKASI, TEMA DARK/LIGHT & JAM WIB
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      initThemeMode();
+      startLiveClock();
+      onSectionChange();
+      loadSettingsInputs();
+      renderRiwayat();
+      refreshGPS(false);
+      registerServiceWorker();
+
+      if (appConfig.scriptUrl) {
+        syncFromGoogleSheets(true);
+      }
+    });
+
+    function initThemeMode() {
+      const savedTheme = localStorage.getItem('barabas_theme') || 'dark';
+      applyThemeMode(savedTheme, false);
+    }
+
+    function toggleThemeMode() {
+      const isCurrentlyDark = document.documentElement.classList.contains('dark');
+      const nextTheme = isCurrentlyDark ? 'light' : 'dark';
+      applyThemeMode(nextTheme, true);
+    }
+
+    function applyThemeMode(mode, notify = true) {
+      const htmlEl = document.documentElement;
+      const sunIcon = document.getElementById('themeSunIcon');
+      const moonIcon = document.getElementById('themeMoonIcon');
+      const metaTheme = document.getElementById('metaThemeColor');
+
+      if (mode === 'light') {
+        htmlEl.classList.remove('dark');
+        if (sunIcon) sunIcon.classList.add('hidden');
+        if (moonIcon) moonIcon.classList.remove('hidden');
+        if (metaTheme) metaTheme.setAttribute('content', '#FFFFFF');
+      } else {
+        htmlEl.classList.add('dark');
+        if (sunIcon) sunIcon.classList.remove('hidden');
+        if (moonIcon) moonIcon.classList.add('hidden');
+        if (metaTheme) metaTheme.setAttribute('content', '#0F172A');
+      }
+
+      localStorage.setItem('barabas_theme', mode);
+      if (notify) {
+        showToast(mode === 'light' ? 'Light Mode aktif' : 'Dark Mode aktif', 'info');
+      }
+    }
+
+    function startLiveClock() {
+      const update = () => {
+        const el = document.getElementById('liveClock');
+        if (el) el.textContent = `${getCurrentTimeWIB()} WIB`;
+      };
+      update();
+      setInterval(update, 1000);
+    }
+
+    function getTodayDateWIB() {
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Jakarta',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(now);
+      const y = parts.find((p) => p.type === 'year').value;
+      const m = parts.find((p) => p.type === 'month').value;
+      const d = parts.find((p) => p.type === 'day').value;
+      return `${y}-${m}-${d}`;
+    }
+
+    function getCurrentTimeWIB() {
+      return new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).format(new Date());
+    }
+
+    function switchTab(tabName) {
+      ['presensi', 'riwayat', 'pengaturan'].forEach((t) => {
+        const secEl = document.getElementById(`tab-${t}`);
+        const navEl = document.getElementById(`nav-${t}`);
+        if (!secEl || !navEl) return;
+
+        if (t === tabName) {
+          secEl.classList.remove('hidden');
+          navEl.classList.add('bg-crimson-600/15', 'border', 'border-crimson-600/40', 'text-white');
+          navEl.classList.remove('text-slate-400');
+        } else {
+          secEl.classList.add('hidden');
+          navEl.classList.remove('bg-crimson-600/15', 'border', 'border-crimson-600/40', 'text-white');
+          navEl.classList.add('text-slate-400');
+        }
+      });
+
+      if (tabName === 'riwayat') {
+        renderRiwayat();
+      } else if (tabName === 'pengaturan') {
+        loadSettingsInputs();
+      }
+    }
+
+    function onSectionChange() {
+      const sec = document.getElementById('inputSection').value;
+      const instSelect = document.getElementById('inputInstrumen');
+      const headerBadge = document.getElementById('headerTargetSection');
+
+      if (headerBadge) headerBadge.textContent = sec;
+
+      const list = INSTRUMENTS_MAP[sec] || ['Anggota'];
+      instSelect.innerHTML = list.map((item) => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join('');
+    }
+
+    // =========================================================================
+    // 3. DETEKSI GPS & VALIDASI RADIUS LOKASI LATIHAN
+    // =========================================================================
+    function refreshGPS(showFeedback = false) {
+      const statusText = document.getElementById('gpsStatusText');
+      const coordText = document.getElementById('gpsCoordText');
+      const targetText = document.getElementById('gpsTargetText');
+      const distBadge = document.getElementById('gpsDistanceBadge');
+      const dot = document.getElementById('gpsStatusDot');
+
+      const maxRad = Number(appConfig.maxRadius) || 150;
+      if (targetText) {
+        targetText.textContent = `Target: ${Number(appConfig.targetLat).toFixed(6)}, ${Number(appConfig.targetLng).toFixed(6)} (Maks ${maxRad} m)`;
+      }
+
+      if (!navigator.geolocation) {
+        if (statusText) statusText.textContent = 'GPS tidak didukung perangkat ini';
+        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-crimson-600';
+        return;
+      }
+
+      if (statusText) statusText.textContent = 'Mengunci koordinat GPS...';
+
+      const onSuccess = (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const dist = Math.round(calculateHaversineMeters(lat, lng, appConfig.targetLat, appConfig.targetLng));
+
+        currentGPS = { lat, lng, distance: dist };
+        const withinRadius = dist <= maxRad;
+
+        if (statusText) {
+          statusText.textContent = withinRadius
+            ? 'Berada di Area Latihan'
+            : `Di Luar Radius Latihan (Maks ${maxRad} m)`;
+        }
+        if (coordText) coordText.textContent = `Anda: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+        if (distBadge) {
+          distBadge.textContent = `${dist} m`;
+          distBadge.className = withinRadius
+            ? 'px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+            : 'px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-crimson-600/15 text-crimson-500 border border-crimson-600/30';
+        }
+        if (dot) {
+          dot.className = withinRadius
+            ? 'w-2.5 h-2.5 rounded-full bg-emerald-400'
+            : 'w-2.5 h-2.5 rounded-full bg-crimson-600';
+        }
+
+        updateSubmitRestrictionState();
+        if (showFeedback) {
+          showToast(`GPS diperbarui (${dist} meter dari titik latihan).`, withinRadius ? 'success' : 'info');
+        }
+      };
+
+      const onError = (err) => {
+        if (err.code === 3 || err.code === 2) {
+          navigator.geolocation.getCurrentPosition(
+            onSuccess,
+            (fallbackErr) => {
+              currentGPS = { lat: null, lng: null, distance: null };
+              if (statusText) statusText.textContent = 'Izin lokasi belum aktif';
+              if (coordText) coordText.textContent = fallbackErr.message || 'Gagal membaca lokasi';
+              if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-crimson-600';
+              updateSubmitRestrictionState();
+              if (showFeedback) showToast(`Gagal membaca GPS: ${fallbackErr.message}`, 'error');
+            },
+            { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+          );
+        } else {
+          currentGPS = { lat: null, lng: null, distance: null };
+          if (statusText) statusText.textContent = 'Izin lokasi ditolak';
+          if (coordText) coordText.textContent = err.message || 'Aktifkan izin lokasi di HP';
+          if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-crimson-600';
+          updateSubmitRestrictionState();
+          if (showFeedback) showToast(`Izin lokasi ditolak: ${err.message}`, 'error');
+        }
+      };
+
+      navigator.geolocation.getCurrentPosition(onSuccess, onError, {
+        enableHighAccuracy: true,
+        timeout: 8000,
+        maximumAge: 0
+      });
+    }
+
+    function calculateHaversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function updateSubmitRestrictionState() {
+      const statusRadio = document.querySelector('input[name="statusKehadiran"]:checked');
+      const status = statusRadio ? statusRadio.value : 'Hadir';
+      const warnBox = document.getElementById('radiusWarningBox');
+      const warnText = document.getElementById('radiusWarningText');
+      const submitBtn = document.getElementById('submitAttendanceBtn');
+      const maxRad = Number(appConfig.maxRadius) || 150;
+
+      if (!warnBox || !submitBtn) return;
+
+      if (status === 'Izin' || status === 'Sakit') {
+        warnBox.classList.add('hidden');
+        if (!isSubmittingForm) {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+        return;
+      }
+
+      if (currentGPS.lat === null || currentGPS.distance === null) {
+        warnBox.classList.remove('hidden');
+        if (warnText) {
+          warnText.textContent = 'GPS belum aktif. Nyalakan lokasi HP & tekan "Perbarui GPS" untuk absen Hadir/Terlambat.';
+        }
+        return;
+      }
+
+      if (currentGPS.distance > maxRad) {
+        warnBox.classList.remove('hidden');
+        if (warnText) {
+          warnText.textContent = `Anda berada ${currentGPS.distance} m dari GOR (batas maksimal ${maxRad} m). Absen Hadir/Terlambat dikunci di luar area latihan.`;
+        }
+        if (!isSubmittingForm) {
+          submitBtn.disabled = true;
+          submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+      } else {
+        warnBox.classList.add('hidden');
+        if (!isSubmittingForm) {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. KAMERA LANGSUNG & KOMPRESI FOTO BUKTI KEHADIRAN
     // =========================================================================
     let liveCameraStream = null;
     let currentFacingMode = 'environment';
@@ -569,7 +862,7 @@
       const videoEl = document.getElementById('cameraVideoPreview');
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showToast('Membuka pemilih kamera/galeri HP...', 'info');
+        showToast('Pilih ikon "Kamera" pada pop-up HP untuk memotret.', 'info');
         document.getElementById('inputPhoto').click();
         return;
       }
@@ -577,21 +870,26 @@
       stopLiveCamera(false);
 
       try {
-        liveCameraStream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: currentFacingMode },
-            width: { ideal: 1280 },
-            height: { ideal: 720 }
-          },
-          audio: false
-        });
+        try {
+          liveCameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: currentFacingMode } },
+            audio: false
+          });
+        } catch (constraintErr) {
+          liveCameraStream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false
+          });
+        }
+
+        videoEl.setAttribute('playsinline', '');
         videoEl.srcObject = liveCameraStream;
         await videoEl.play();
         camBox.classList.remove('hidden');
       } catch (err) {
-        console.warn('getUserMedia gagal, fallback ke input file:', err);
+        console.warn('WebView memblokir getUserMedia, beralih ke pemilih kamera Android:', err);
         stopLiveCamera(false);
-        showToast('Membuka pemilih kamera/galeri HP...', 'info');
+        showToast('Pilih ikon "Kamera" pada pop-up HP untuk memotret.', 'info');
         document.getElementById('inputPhoto').click();
       }
     }
@@ -662,6 +960,7 @@
           compressedPhotoData = canvas.toDataURL('image/jpeg', 0.72);
           document.getElementById('photoPreviewImg').src = compressedPhotoData;
           document.getElementById('photoPreviewWrapper').classList.remove('hidden');
+          showToast('Foto bukti berhasil dimuat!', 'success');
         };
         img.src = e.target.result;
       };
@@ -678,7 +977,7 @@
     }
 
     // =========================================================================
-    // 6. SUBMIT PRESENSI (ANTI DOUBLE-SUBMIT & VALIDASI RADIUS)
+    // 5. SUBMIT PRESENSI (ANTI DOUBLE-SUBMIT & VALIDASI RADIUS)
     // =========================================================================
     async function handleFormSubmit(event) {
       event.preventDefault();
@@ -818,7 +1117,7 @@
     }
 
     // =========================================================================
-    // 7. SINKRONISASI GOOGLE SHEETS (4 TAB) & EKSPOR EXCEL (.XLSX)
+    // 6. SINKRONISASI GOOGLE SHEETS (4 TAB) & EKSPOR EXCEL (.XLSX)
     // =========================================================================
     function fetchJsonpFromAppsScript(url) {
       return new Promise((resolve, reject) => {
@@ -872,7 +1171,6 @@
         }
 
         if (data && data.status === 'success' && Array.isArray(data.records)) {
-          // Simpan preview foto lokal jika ada kecocokan NIM + Tanggal + Waktu
           const localPhotoMap = {};
           attendanceLogs.forEach((item) => {
             if (item.photoPreview) {
@@ -900,7 +1198,6 @@
             };
           });
 
-          // Jadikan Google Sheets sebagai sumber tunggal untuk semua data tersinkron
           attendanceLogs = syncedRecords.reverse();
           persistAttendanceLogs();
           renderRiwayat();
@@ -992,7 +1289,7 @@
     }
 
     // =========================================================================
-    // 8. RENDER RIWAYAT, FILTER & STATISTIK
+    // 7. RENDER RIWAYAT, FILTER & STATISTIK
     // =========================================================================
     function setSectionFilter(sec) {
       activeSectionFilter = sec;
@@ -1022,7 +1319,6 @@
 
       if (navBadge) navBadge.textContent = attendanceLogs.length;
 
-      // Perbarui opsi dropdown tanggal
       if (dateSelect) {
         const currentSelectedDate = dateSelect.value || 'ALL';
         const uniqueDates = [...new Set(attendanceLogs.map((i) => i.tanggal).filter(Boolean))].sort().reverse();
@@ -1040,7 +1336,6 @@
         return matchDate && matchSec;
       });
 
-      // Hitung statistik ringkasan
       const total = filtered.length;
       const hadir = filtered.filter((i) => i.status === 'Hadir').length;
       const terlambat = filtered.filter((i) => i.status === 'Terlambat').length;
@@ -1124,7 +1419,7 @@
     }
 
     // =========================================================================
-    // 9. PENYIMPANAN CONFIG, KOORDINAT LOKASI & TOAST NOTIFICATION
+    // 8. PENYIMPANAN CONFIG, KOORDINAT LOKASI & TOAST NOTIFICATION
     // =========================================================================
     function loadConfig() {
       try {
@@ -1132,7 +1427,6 @@
         let lat = saved.targetLat !== undefined ? Number(saved.targetLat) : DEFAULT_CONFIG.targetLat;
         let lng = saved.targetLng !== undefined ? Number(saved.targetLng) : DEFAULT_CONFIG.targetLng;
 
-        // Migrasikan otomatis jika perangkat masih menyimpan titik default lama
         if (lat === -8.159812 && lng === 113.723121) {
           lat = DEFAULT_CONFIG.targetLat;
           lng = DEFAULT_CONFIG.targetLng;
@@ -1326,7 +1620,7 @@
     }
 
     // =========================================================================
-    // 10. SERVICE WORKER & PROMPT INSTALL PWA ANDROID
+    // 9. SERVICE WORKER & PROMPT INSTALL PWA ANDROID
     // =========================================================================
     function registerServiceWorker() {
       if ('serviceWorker' in navigator) {

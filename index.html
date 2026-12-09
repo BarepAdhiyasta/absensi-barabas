@@ -293,7 +293,7 @@
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1.5">Foto Bukti Kehadiran (Kamera / Galeri)</label>
           <div class="rounded-xl border border-dashed border-slate-700 bg-slate-800/60 p-3 text-center space-y-2.5">
-            <input type="file" id="inputPhoto" accept="image/*" onchange="handlePhotoSelected(event)" class="hidden" />
+            <input type="file" id="inputPhoto" accept="image/*" onchange="handlePhotoSelected(event)" class="sr-only" />
 
             <!-- Preview Kamera Langsung (jika browser/WebView mendukung getUserMedia) -->
             <div id="liveCameraBox" class="hidden space-y-2">
@@ -857,12 +857,24 @@
     let liveCameraStream = null;
     let currentFacingMode = 'environment';
 
-    async function openLiveCamera() {
+    function openLiveCamera() {
+      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
+      // Di HP / APK Android, panggil input file secara sinkron (tanpa await) agar pop-up tidak diblokir WebView
+      if (isMobile) {
+        showToast('Pilih ikon "Kamera" pada pop-up untuk memotret.', 'info');
+        document.getElementById('inputPhoto').click();
+        return;
+      }
+
+      startDesktopWebcam();
+    }
+
+    async function startDesktopWebcam() {
       const camBox = document.getElementById('liveCameraBox');
       const videoEl = document.getElementById('cameraVideoPreview');
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showToast('Pilih ikon "Kamera" pada pop-up HP untuk memotret.', 'info');
         document.getElementById('inputPhoto').click();
         return;
       }
@@ -887,16 +899,15 @@
         await videoEl.play();
         camBox.classList.remove('hidden');
       } catch (err) {
-        console.warn('WebView memblokir getUserMedia, beralih ke pemilih kamera Android:', err);
+        console.warn('Webcam tidak tersedia:', err);
         stopLiveCamera(false);
-        showToast('Pilih ikon "Kamera" pada pop-up HP untuk memotret.', 'info');
-        document.getElementById('inputPhoto').click();
+        showToast('Webcam tidak terdeteksi, silakan gunakan tombol Pilih Galeri.', 'info');
       }
     }
 
     function switchCameraFacing() {
       currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
-      openLiveCamera();
+      startDesktopWebcam();
     }
 
     function captureLiveCameraPhoto() {

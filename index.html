@@ -195,7 +195,7 @@
             <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" id="gpsStatusDot"></span>
             <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Lokasi Latihan (GPS)</h2>
           </div>
-          <button type="button" onclick="refreshGPS()" class="text-xs font-semibold text-amber-400 hover:underline flex items-center gap-1">
+          <button type="button" onclick="refreshGPS(true)" class="text-xs font-semibold text-amber-400 hover:underline flex items-center gap-1">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
@@ -206,6 +206,7 @@
           <div>
             <p id="gpsStatusText" class="font-semibold text-slate-100">Mendeteksi koordinat...</p>
             <p id="gpsCoordText" class="text-[11px] font-mono text-slate-400 mt-0.5">-</p>
+            <p id="gpsTargetText" class="text-[10px] font-mono text-slate-400 mt-0.5">Target: -</p>
           </div>
           <div class="text-right">
             <span id="gpsDistanceBadge" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-800 text-amber-400 border border-slate-700">
@@ -222,7 +223,7 @@
           <p class="text-xs text-slate-400">Data otomatis masuk ke tab section masing-masing di Google Sheets.</p>
         </div>
 
-        <!-- NIM -->
+        <!-- NIM (Keyboard Numpad di HP) -->
         <div>
           <label for="inputNim" class="block text-xs font-semibold text-slate-300 mb-1.5">NIM / Nomor Anggota <span class="text-crimson-500">*</span></label>
           <input type="text" inputmode="numeric" pattern="[0-9]*" id="inputNim" required placeholder="Contoh: 41230123"
@@ -262,25 +263,25 @@
           <label class="block text-xs font-semibold text-slate-300 mb-1.5">Status Kehadiran <span class="text-crimson-500">*</span></label>
           <div class="grid grid-cols-4 gap-2">
             <label class="cursor-pointer">
-              <input type="radio" name="statusKehadiran" value="Hadir" checked class="peer sr-only" />
+              <input type="radio" name="statusKehadiran" value="Hadir" checked onchange="updateSubmitRestrictionState()" class="peer sr-only" />
               <div class="text-center py-2.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/60 text-slate-300 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-500 transition">
                 Hadir
               </div>
             </label>
             <label class="cursor-pointer">
-              <input type="radio" name="statusKehadiran" value="Terlambat" class="peer sr-only" />
+              <input type="radio" name="statusKehadiran" value="Terlambat" onchange="updateSubmitRestrictionState()" class="peer sr-only" />
               <div class="text-center py-2.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/60 text-slate-300 peer-checked:bg-amber-600 peer-checked:text-white peer-checked:border-amber-500 transition">
                 Terlambat
               </div>
             </label>
             <label class="cursor-pointer">
-              <input type="radio" name="statusKehadiran" value="Izin" class="peer sr-only" />
+              <input type="radio" name="statusKehadiran" value="Izin" onchange="updateSubmitRestrictionState()" class="peer sr-only" />
               <div class="text-center py-2.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/60 text-slate-300 peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-500 transition">
                 Izin
               </div>
             </label>
             <label class="cursor-pointer">
-              <input type="radio" name="statusKehadiran" value="Sakit" class="peer sr-only" />
+              <input type="radio" name="statusKehadiran" value="Sakit" onchange="updateSubmitRestrictionState()" class="peer sr-only" />
               <div class="text-center py-2.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800/60 text-slate-300 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-500 transition">
                 Sakit
               </div>
@@ -315,6 +316,11 @@
           <label for="inputKeterangan" class="block text-xs font-semibold text-slate-300 mb-1.5">Keterangan (Opsional)</label>
           <input type="text" id="inputKeterangan" placeholder="Contoh: Hadir tepat waktu / Alasan izin"
             class="w-full rounded-xl bg-slate-800/60 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 transition" />
+        </div>
+
+        <!-- Peringatan Kunci Radius Lokasi -->
+        <div id="radiusWarningBox" class="hidden rounded-xl bg-crimson-600/15 border border-crimson-600/40 px-3.5 py-2.5 text-xs text-crimson-500 font-semibold">
+          <span id="radiusWarningText">Anda berada di luar radius area latihan.</span>
         </div>
 
         <!-- Tombol Submit -->
@@ -438,13 +444,13 @@
       <!-- Pengaturan Titik Koordinat Latihan -->
       <div class="rounded-2xl bg-navy-900 border border-slate-800 p-4 shadow-sm space-y-3">
         <div>
-          <h2 class="text-base font-bold text-white">Titik Lokasi Latihan (GOR Polije)</h2>
-          <p class="text-xs text-slate-400">Acuan perhitungan jarak kehadiran anggota dalam meter.</p>
+          <h2 class="text-base font-bold text-white">Titik Lokasi Latihan (GOR Target)</h2>
+          <p class="text-xs text-slate-400">Klik kanan lokasi di Google Maps → salin koordinatnya, lalu tempel di kotak Latitude.</p>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label for="settingLat" class="block text-xs font-semibold text-slate-300 mb-1">Latitude</label>
-            <input type="text" id="settingLat"
+            <input type="text" id="settingLat" oninput="handleCoordPaste(this.value)"
               class="w-full rounded-xl bg-slate-800/60 border border-slate-700 px-3 py-2 text-xs font-mono text-white" />
           </div>
           <div>
@@ -453,14 +459,23 @@
               class="w-full rounded-xl bg-slate-800/60 border border-slate-700 px-3 py-2 text-xs font-mono text-white" />
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label for="settingRadius" class="block text-xs font-semibold text-slate-300 mb-1">Batas Radius Maksimal Absen (meter)</label>
+          <input type="number" min="10" max="5000" id="settingRadius" placeholder="150"
+            class="w-full rounded-xl bg-slate-800/60 border border-slate-700 px-3 py-2 text-xs font-mono text-white" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
           <button type="button" onclick="useCurrentLocationAsTarget()"
-            class="py-2.5 px-3 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-amber-400">
-            Pakai GPS Sekarang
+            class="py-2.5 px-2 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-semibold text-amber-400">
+            GPS Sekarang
+          </button>
+          <button type="button" onclick="resetDefaultLocation()"
+            class="py-2.5 px-2 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-300">
+            Reset Default
           </button>
           <button type="button" onclick="saveLocationSettings()"
-            class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs">
-            Simpan Koordinat
+            class="py-2.5 px-2 rounded-xl bg-emerald-600 text-white font-bold text-[11px]">
+            Simpan
           </button>
         </div>
       </div>
@@ -521,14 +536,15 @@
     const DEFAULT_CONFIG = {
       scriptUrl: DEFAULT_SCRIPT_URL,
       targetLat: -8.159812, // GOR Perjuangan 45 Politeknik Negeri Jember
-      targetLng: 113.723121
+      targetLng: 113.723121,
+      maxRadius: 150 // Batas maksimal jarak absen Hadir/Terlambat dalam meter
     };
 
     const SECTION_INSTRUMENTS = {
-      'Brass': ['Trumpet 1', 'Trumpet 2', 'Trumpet 3', 'Mellophone', 'Baritone', 'Euphonium', 'Tuba / Contra'],
-      'Battery': ['Snare Drum', 'Tenor / Quint', 'Bass Drum 1', 'Bass Drum 2', 'Bass Drum 3', 'Bass Drum 4', 'Cymbals'],
+      'Brass': ['Trumpet 1', 'Trumpet 2', 'Mellophone', 'Baritone', 'Euphonium', 'Tuba / Contra'],
+      'Battery': ['Snare Drum', 'Tenor / Quints', 'Bass Drum', 'Cymbals'],
       'Pit': ['Marimba', 'Vibraphone', 'Xylophone', 'Glockenspiel', 'Timpani', 'Auxiliary Percussion', 'Synth / Bass'],
-      'Color Guard': ['Flag', 'Rifle', 'Sabre', 'Dance / Visual']
+      'Color Guard': ['Flag', 'Rifle', 'Sabre', 'Dance / Ensemble']
     };
 
     let appConfig = loadConfig();
@@ -536,27 +552,24 @@
     let currentGPS = { lat: null, lng: null, distance: null };
     let compressedPhotoData = '';
     let activeSectionFilter = 'Semua';
-    let deferredInstallPrompt = null;
-    let clearCacheStep = 0;
-
-    // Variabel pengunci anti-double submit saat jaringan lambat
     let isSubmittingForm = false;
     let lastSubKey = '';
     let lastSubTime = 0;
+    let clearCacheStep = 0;
+    let deferredInstallPrompt = null;
 
     // =========================================================================
-    // 2. INISIALISASI APLIKASI & TEMA (DARK / LIGHT MODE)
+    // 2. INISIALISASI HALAMAN, TEMA DARK/LIGHT & JAM WIB
     // =========================================================================
-    document.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', () => {
       initThemeMode();
-      startLiveClock();
       onSectionChange();
       loadSettingsInputs();
-      refreshGPS();
       renderRiwayat();
+      startLiveClock();
+      refreshGPS(false);
       registerServiceWorker();
 
-      // Auto-sinkron ringan dari Google Sheets saat aplikasi dibuka jika URL sudah terpasang
       if (appConfig.scriptUrl) {
         syncFromGoogleSheets(true);
       }
@@ -564,42 +577,38 @@
 
     function initThemeMode() {
       const savedTheme = localStorage.getItem('barabas_theme') || 'dark';
-      applyThemeMode(savedTheme, false);
+      applyThemeMode(savedTheme === 'dark');
     }
 
     function toggleThemeMode() {
-      const isDarkNow = document.documentElement.classList.contains('dark');
-      const nextTheme = isDarkNow ? 'light' : 'dark';
-      applyThemeMode(nextTheme, true);
+      const isCurrentlyDark = document.documentElement.classList.contains('dark');
+      const nextDark = !isCurrentlyDark;
+      localStorage.setItem('barabas_theme', nextDark ? 'dark' : 'light');
+      applyThemeMode(nextDark);
+      showToast(nextDark ? 'Dark Mode aktif' : 'Light Mode aktif', 'info');
     }
 
-    function applyThemeMode(mode, notify) {
+    function applyThemeMode(isDark) {
       const htmlEl = document.documentElement;
       const sunIcon = document.getElementById('themeSunIcon');
       const moonIcon = document.getElementById('themeMoonIcon');
       const metaTheme = document.getElementById('metaThemeColor');
 
-      if (mode === 'light') {
-        htmlEl.classList.remove('dark');
-        sunIcon.classList.add('hidden');
-        moonIcon.classList.remove('hidden');
-        if (metaTheme) metaTheme.setAttribute('content', '#FFFFFF');
-        if (notify) showToast('Light Mode aktif', 'info');
-      } else {
+      if (isDark) {
         htmlEl.classList.add('dark');
-        sunIcon.classList.remove('hidden');
-        moonIcon.classList.add('hidden');
+        if (sunIcon) sunIcon.classList.remove('hidden');
+        if (moonIcon) moonIcon.classList.add('hidden');
         if (metaTheme) metaTheme.setAttribute('content', '#0F172A');
-        if (notify) showToast('Dark Mode aktif', 'info');
+      } else {
+        htmlEl.classList.remove('dark');
+        if (sunIcon) sunIcon.classList.add('hidden');
+        if (moonIcon) moonIcon.classList.remove('hidden');
+        if (metaTheme) metaTheme.setAttribute('content', '#FFFFFF');
       }
-      localStorage.setItem('barabas_theme', mode);
     }
 
-    // =========================================================================
-    // 3. JAM LIVE WIB & NAVIGASI TAB
-    // =========================================================================
     function startLiveClock() {
-      const updateClock = () => {
+      const update = () => {
         const now = new Date();
         const timeStr = now.toLocaleTimeString('id-ID', {
           timeZone: 'Asia/Jakarta',
@@ -607,25 +616,24 @@
           hour: '2-digit',
           minute: '2-digit',
           second: '2-digit'
-        }).replace(/\./g, ':');
+        });
         const clockEl = document.getElementById('liveClock');
-        if (clockEl) clockEl.textContent = `${timeStr} WIB`;
+        if (clockEl) clockEl.textContent = `${timeStr.replace(/\./g, ':')} WIB`;
       };
-      updateClock();
-      setInterval(updateClock, 1000);
+      update();
+      setInterval(update, 1000);
     }
 
     function getTodayDateWIB() {
-      const now = new Date();
       const parts = new Intl.DateTimeFormat('en-CA', {
         timeZone: 'Asia/Jakarta',
         year: 'numeric',
         month: '2-digit',
         day: '2-digit'
-      }).formatToParts(now);
-      const y = parts.find(p => p.type === 'year').value;
-      const m = parts.find(p => p.type === 'month').value;
-      const d = parts.find(p => p.type === 'day').value;
+      }).formatToParts(new Date());
+      const y = parts.find((p) => p.type === 'year').value;
+      const m = parts.find((p) => p.type === 'month').value;
+      const d = parts.find((p) => p.type === 'day').value;
       return `${y}-${m}-${d}`;
     }
 
@@ -639,18 +647,23 @@
       }).replace(/\./g, ':');
     }
 
+    // =========================================================================
+    // 3. NAVIGASI TAB & DROPDOWN SECTION
+    // =========================================================================
     function switchTab(tabName) {
-      ['presensi', 'riwayat', 'pengaturan'].forEach(name => {
-        const secEl = document.getElementById(`tab-${name}`);
-        const navEl = document.getElementById(`nav-${name}`);
-        if (name === tabName) {
-          secEl.classList.remove('hidden');
-          navEl.classList.add('bg-crimson-600/15', 'border', 'border-crimson-600/40', 'text-white');
-          navEl.classList.remove('text-slate-400');
+      ['presensi', 'riwayat', 'pengaturan'].forEach((t) => {
+        const sectionEl = document.getElementById(`tab-${t}`);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (!sectionEl || !navBtn) return;
+
+        if (t === tabName) {
+          sectionEl.classList.remove('hidden');
+          navBtn.classList.add('bg-crimson-600/15', 'border', 'border-crimson-600/40', 'text-white');
+          navBtn.classList.remove('text-slate-400');
         } else {
-          secEl.classList.add('hidden');
-          navEl.classList.remove('bg-crimson-600/15', 'border', 'border-crimson-600/40', 'text-white');
-          navEl.classList.add('text-slate-400');
+          sectionEl.classList.add('hidden');
+          navBtn.classList.remove('bg-crimson-600/15', 'border', 'border-crimson-600/40', 'text-white');
+          navBtn.classList.add('text-slate-400');
         }
       });
 
@@ -659,25 +672,27 @@
       }
     }
 
-    // =========================================================================
-    // 4. SECTION, INSTRUMEN & LOKASI GPS
-    // =========================================================================
     function onSectionChange() {
-      const sectionVal = document.getElementById('inputSection').value;
+      const sectionSelect = document.getElementById('inputSection');
       const instrumenSelect = document.getElementById('inputInstrumen');
-      const headerTarget = document.getElementById('headerTargetSection');
+      const badgeEl = document.getElementById('headerTargetSection');
+      if (!sectionSelect || !instrumenSelect) return;
 
-      if (headerTarget) headerTarget.textContent = sectionVal;
+      const selectedSection = sectionSelect.value;
+      if (badgeEl) badgeEl.textContent = selectedSection;
 
-      const list = SECTION_INSTRUMENTS[sectionVal] || ['Umum'];
-      instrumenSelect.innerHTML = list
-        .map(item => `<option value="${item}">${item}</option>`)
+      const instruments = SECTION_INSTRUMENTS[selectedSection] || [];
+      instrumenSelect.innerHTML = instruments
+        .map((inst) => `<option value="${escapeHtml(inst)}">${escapeHtml(inst)}</option>`)
         .join('');
     }
 
+    // =========================================================================
+    // 4. GEOLOCATION GPS & VALIDASI RADIUS AREA LATIHAN
+    // =========================================================================
     function calculateHaversineMeters(lat1, lon1, lat2, lon2) {
       const R = 6371000;
-      const toRad = deg => (deg * Math.PI) / 180;
+      const toRad = (deg) => (deg * Math.PI) / 180;
       const dLat = toRad(lat2 - lat1);
       const dLon = toRad(lon2 - lon1);
       const a =
@@ -688,14 +703,21 @@
       return Math.round(R * c);
     }
 
-    function refreshGPS() {
+    function refreshGPS(manual = false) {
       const statusText = document.getElementById('gpsStatusText');
       const coordText = document.getElementById('gpsCoordText');
+      const targetText = document.getElementById('gpsTargetText');
       const distBadge = document.getElementById('gpsDistanceBadge');
       const dot = document.getElementById('gpsStatusDot');
+      const maxRad = Number(appConfig.maxRadius) || 150;
+
+      if (targetText) {
+        targetText.textContent = `Target: ${Number(appConfig.targetLat).toFixed(6)}, ${Number(appConfig.targetLng).toFixed(6)} (Maks ${maxRad} m)`;
+      }
 
       if (!navigator.geolocation) {
         statusText.textContent = 'Browser tidak mendukung GPS';
+        updateSubmitRestrictionState();
         return;
       }
 
@@ -707,20 +729,75 @@
           const dist = calculateHaversineMeters(lat, lng, appConfig.targetLat, appConfig.targetLng);
 
           currentGPS = { lat, lng, distance: dist };
-          statusText.textContent = dist <= 150 ? 'Berada di Area Latihan' : 'Di Luar Radius Utama Latihan';
-          coordText.textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+          statusText.textContent = dist <= maxRad
+            ? 'Berada di Area Latihan'
+            : `Di Luar Radius Latihan (Maks ${maxRad} m)`;
+          coordText.textContent = `Anda: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+          if (targetText) {
+            targetText.textContent = `Target: ${Number(appConfig.targetLat).toFixed(6)}, ${Number(appConfig.targetLng).toFixed(6)} (Maks ${maxRad} m)`;
+          }
           distBadge.textContent = `${dist} m`;
 
-          dot.classList.remove('bg-amber-400', 'bg-crimson-600');
-          dot.classList.add(dist <= 150 ? 'bg-emerald-500' : 'bg-amber-400');
+          dot.classList.remove('bg-amber-400', 'bg-crimson-600', 'bg-emerald-500');
+          dot.classList.add(dist <= maxRad ? 'bg-emerald-500' : 'bg-crimson-600');
+
+          updateSubmitRestrictionState();
+
+          if (manual) {
+            showToast(`GPS diperbarui (${dist} m dari titik target)`, 'info');
+          }
         },
         (err) => {
-          statusText.textContent = 'Izin lokasi belum aktif';
-          coordText.textContent = err.message || 'Gagal membaca GPS';
+          const isPolicyBlocked = (err.message || '').toLowerCase().includes('permissions policy');
+          statusText.textContent = isPolicyBlocked
+            ? 'GPS diblokir di mode Preview'
+            : 'Izin lokasi belum aktif';
+          coordText.textContent = isPolicyBlocked
+            ? 'Buka via GitHub Pages / APK Android untuk memakai GPS'
+            : (err.message || 'Gagal membaca GPS');
           distBadge.textContent = '-- m';
+          updateSubmitRestrictionState();
         },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
+    }
+
+    function updateSubmitRestrictionState() {
+      const statusRadio = document.querySelector('input[name="statusKehadiran"]:checked');
+      const status = statusRadio ? statusRadio.value : 'Hadir';
+      const isPresenceStatus = (status === 'Hadir' || status === 'Terlambat');
+      const maxRad = Number(appConfig.maxRadius) || 150;
+      const warningBox = document.getElementById('radiusWarningBox');
+      const warningText = document.getElementById('radiusWarningText');
+      const submitBtn = document.getElementById('submitAttendanceBtn');
+
+      if (!warningBox || !submitBtn) return;
+
+      // Status Izin / Sakit diperbolehkan dikirim dari luar area latihan
+      if (!isPresenceStatus) {
+        warningBox.classList.add('hidden');
+        if (!isSubmittingForm) {
+          submitBtn.classList.remove('opacity-50');
+        }
+        return;
+      }
+
+      if (currentGPS.lat === null || currentGPS.distance === null) {
+        warningBox.classList.remove('hidden');
+        if (warningText) {
+          warningText.textContent = `GPS belum aktif. Aktifkan lokasi HP & tekan "Perbarui GPS" untuk absen ${status}.`;
+        }
+        if (!isSubmittingForm) submitBtn.classList.add('opacity-50');
+      } else if (currentGPS.distance > maxRad) {
+        warningBox.classList.remove('hidden');
+        if (warningText) {
+          warningText.textContent = `Jarak Anda ${currentGPS.distance} m dari titik latihan (batas maksimal ${maxRad} m). Absen ${status} dikunci di luar area GOR.`;
+        }
+        if (!isSubmittingForm) submitBtn.classList.add('opacity-50');
+      } else {
+        warningBox.classList.add('hidden');
+        if (!isSubmittingForm) submitBtn.classList.remove('opacity-50');
+      }
     }
 
     // =========================================================================
@@ -735,27 +812,17 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const maxDim = 720;
-          let width = img.width;
-          let height = img.height;
+          const maxW = 800;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
 
-          if (width > height && width > maxDim) {
-            height = Math.round((height * maxDim) / width);
-            width = maxDim;
-          } else if (height > maxDim) {
-            width = Math.round((width * maxDim) / height);
-            height = maxDim;
-          }
-
-          canvas.width = width;
-          canvas.height = height;
           const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-          compressedPhotoData = canvas.toDataURL('image/jpeg', 0.65);
+          compressedPhotoData = canvas.toDataURL('image/jpeg', 0.72);
           document.getElementById('photoPreviewImg').src = compressedPhotoData;
           document.getElementById('photoPreviewWrapper').classList.remove('hidden');
-          showToast('Foto bukti siap dikirim', 'success');
         };
         img.src = e.target.result;
       };
@@ -764,18 +831,18 @@
 
     function clearSelectedPhoto() {
       compressedPhotoData = '';
-      document.getElementById('inputPhoto').value = '';
-      document.getElementById('photoPreviewImg').src = '';
-      document.getElementById('photoPreviewWrapper').classList.add('hidden');
+      const inputEl = document.getElementById('inputPhoto');
+      const wrapEl = document.getElementById('photoPreviewWrapper');
+      if (inputEl) inputEl.value = '';
+      if (wrapEl) wrapEl.classList.add('hidden');
     }
 
     // =========================================================================
-    // 6. SUBMIT PRESENSI (DENGAN PENGUNCI TOMBOL ANTI-DOUBLE SUBMIT)
+    // 6. SUBMIT PRESENSI (ANTI DOUBLE-SUBMIT & VALIDASI RADIUS)
     // =========================================================================
     async function handleFormSubmit(event) {
       event.preventDefault();
 
-      // Cegah klik ganda / submit bertumpuk saat koneksi lambat
       if (isSubmittingForm) {
         showToast('Presensi sedang dikirim, mohon tunggu...', 'info');
         return;
@@ -787,47 +854,54 @@
       const instrumen = document.getElementById('inputInstrumen').value;
       const statusRadio = document.querySelector('input[name="statusKehadiran"]:checked');
       const status = statusRadio ? statusRadio.value : 'Hadir';
-      const keterangan = document.getElementById('inputKeterangan').value.trim() || '-';
+      const keterangan = document.getElementById('inputKeterangan').value.trim();
 
       if (!nim || !nama) {
         showToast('NIM dan Nama Lengkap wajib diisi!', 'error');
         return;
       }
 
+      // Validasi jarak GPS khusus untuk status Hadir & Terlambat
+      const maxRad = Number(appConfig.maxRadius) || 150;
+      if (status === 'Hadir' || status === 'Terlambat') {
+        if (currentGPS.lat === null || currentGPS.distance === null) {
+          showToast('GPS belum terdeteksi! Aktifkan lokasi HP & tekan Perbarui GPS.', 'error');
+          refreshGPS(true);
+          return;
+        }
+        if (currentGPS.distance > maxRad) {
+          showToast(`Gagal absen: jarak Anda ${currentGPS.distance} m (maksimal ${maxRad} m dari GOR).`, 'error');
+          return;
+        }
+      }
+
       const tanggal = getTodayDateWIB();
       const waktuSubmit = getCurrentTimeWIB();
+      const currentSubKey = `${tanggal}_${nim}_${section}`;
 
-      // Cegah pengiriman ulang NIM yang sama pada hari yang sama dalam 30 detik terakhir
-      const currentSubKey = `${nim.toLowerCase()}_${tanggal}`;
-      if (lastSubKey === currentSubKey && (Date.now() - lastSubTime) < 30000) {
-        showToast('Presensi dengan NIM ini baru saja terkirim.', 'info');
+      // Cegah pengiriman ulang data identik dalam 30 detik terakhir
+      if (currentSubKey === lastSubKey && (Date.now() - lastSubTime) < 30000) {
+        showToast('Presensi baru saja dikirim! Mengecek riwayat...', 'info');
         return;
       }
 
-      // Kunci tombol submit segera setelah klik pertama
       isSubmittingForm = true;
       const submitBtn = document.getElementById('submitAttendanceBtn');
       const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.classList.add('opacity-60', 'cursor-not-allowed');
-        submitBtn.innerHTML = `
-          <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-          </svg>
-          <span>Mengirim ke Sheets...</span>
-        `;
+        submitBtn.innerHTML = 'Mengirim ke Sheets...';
       }
 
       try {
-        const koordinatStr = (currentGPS.lat !== null && currentGPS.lng !== null)
+        const koordinatStr = currentGPS.lat !== null
           ? `${currentGPS.lat.toFixed(6)}, ${currentGPS.lng.toFixed(6)}`
           : '-';
         const jarakVal = currentGPS.distance !== null ? currentGPS.distance : '-';
 
         const payload = {
-          submissionId: Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+          submissionId: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
           tanggal,
           waktuSubmit,
           nim,
@@ -861,8 +935,7 @@
         lastSubKey = currentSubKey;
         lastSubTime = Date.now();
 
-        // Simpan ke riwayat lokal (dengan deduplikasi NIM + Tanggal agar tidak dobel)
-        saveAttendanceLog({
+        attendanceLogs.unshift({
           id: Date.now(),
           tanggal: payload.tanggal,
           waktuSubmit: payload.waktuSubmit,
@@ -874,181 +947,344 @@
           koordinat: payload.koordinat,
           jarak: payload.jarak,
           keterangan: payload.keterangan,
-          localPhoto: compressedPhotoData || '',
+          photoPreview: compressedPhotoData || '',
           synced: syncedToCloud
         });
+        persistAttendanceLogs();
 
-        // Reset form setelah berhasil kirim
+        // Reset input form
         document.getElementById('inputNim').value = '';
         document.getElementById('inputNama').value = '';
         document.getElementById('inputKeterangan').value = '';
         clearSelectedPhoto();
 
-        if (syncedToCloud) {
-          showToast(`Presensi terkirim ke tab ${section}!`, 'success');
-        } else if (!appConfig.scriptUrl) {
-          showToast('Tersimpan lokal (URL Sheets belum diatur)', 'info');
-        } else {
-          showToast('Tersimpan lokal (jaringan lambat, cek Riwayat)', 'info');
-        }
-
         renderRiwayat();
+        switchTab('riwayat');
+        showToast(
+          syncedToCloud
+            ? `Presensi masuk ke tab ${section}!`
+            : 'Tersimpan di perangkat (atur URL Apps Script untuk sinkron Sheets).',
+          'success'
+        );
       } finally {
-        // Buka kembali tombol setelah jeda aman 2 detik agar mencegah double-tap tak sengaja
-        setTimeout(() => {
-          isSubmittingForm = false;
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.classList.remove('opacity-60', 'cursor-not-allowed');
-            submitBtn.innerHTML = originalBtnHtml;
-          }
-        }, 2000);
+        isSubmittingForm = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+          submitBtn.innerHTML = originalBtnHtml;
+        }
+        updateSubmitRestrictionState();
       }
     }
 
     // =========================================================================
-    // 7. SINKRONISASI GOOGLE SHEETS (LINTAS PERANGKAT & ANTI-DUPLIKAT)
+    // 7. SINKRONISASI GOOGLE SHEETS (4 TAB) & EKSPOR EXCEL (.XLSX)
     // =========================================================================
-    function normalizeDateString(raw) {
-      const str = String(raw || '').trim();
-      if (!str || str === '-') return '-';
-      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
-      const d = new Date(str);
-      if (!isNaN(d.getTime())) {
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        return `${y}-${m}-${day}`;
-      }
-      return str;
-    }
-
-    function normalizeTimeString(raw) {
-      const str = String(raw || '').trim();
-      if (!str || str === '-') return '-';
-      if (/^\d{2}:\d{2}(:\d{2})?$/.test(str)) return str;
-      const d = new Date(str);
-      if (!isNaN(d.getTime())) {
-        return d.toTimeString().slice(0, 8);
-      }
-      return str;
-    }
-
-    function normalizeSectionName(raw) {
-      const val = String(raw || '').trim().toLowerCase();
-      if (val === 'brass') return 'Brass';
-      if (val === 'battery') return 'Battery';
-      if (val === 'pit') return 'Pit';
-      if (val === 'color guard' || val === 'colorguard') return 'Color Guard';
-      return String(raw || 'Brass').trim() || 'Brass';
-    }
-
-    function syncFromGoogleSheets(silent = false) {
-      return new Promise((resolve) => {
-        if (!appConfig.scriptUrl) {
-          if (!silent) showToast('Masukkan URL Apps Script di Pengaturan dulu', 'error');
-          resolve(false);
-          return;
-        }
-
-        const syncBtn = document.getElementById('syncSheetsBtn');
-        const originalHtml = syncBtn ? syncBtn.innerHTML : '';
-        if (syncBtn && !silent) {
-          syncBtn.disabled = true;
-          syncBtn.innerHTML = `<span>Menyinkronkan...</span>`;
-        }
-
-        const callbackName = 'barabasJsonpCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-        const separator = appConfig.scriptUrl.includes('?') ? '&' : '?';
-        const scriptUrl = `${appConfig.scriptUrl}${separator}callback=${callbackName}&_t=${Date.now()}`;
-
-        const scriptEl = document.createElement('script');
-        let isDone = false;
+    function fetchJsonpFromAppsScript(url) {
+      return new Promise((resolve, reject) => {
+        const callbackName = `barabasCb_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+        const script = document.createElement('script');
+        const separator = url.includes('?') ? '&' : '?';
 
         const cleanup = () => {
-          if (isDone) return;
-          isDone = true;
           delete window[callbackName];
-          if (scriptEl.parentNode) scriptEl.parentNode.removeChild(scriptEl);
-          if (syncBtn && !silent) {
-            syncBtn.disabled = false;
-            syncBtn.innerHTML = originalHtml;
-          }
+          if (script.parentNode) script.parentNode.removeChild(script);
         };
 
-        const timeoutId = setTimeout(() => {
+        const timer = setTimeout(() => {
           cleanup();
-          if (!silent) showToast('Waktu sinkronisasi habis, periksa koneksi internet.', 'error');
-          resolve(false);
+          reject(new Error('Timeout mengambil data dari Google Sheets'));
         }, 15000);
 
         window[callbackName] = (response) => {
-          clearTimeout(timeoutId);
+          clearTimeout(timer);
           cleanup();
+          resolve(response);
+        };
 
-          if (!response || response.status !== 'success' || !Array.isArray(response.records)) {
-            if (!silent) showToast('Gagal membaca data dari Google Sheets.', 'error');
-            resolve(false);
-            return;
-          }
+        script.onerror = () => {
+          clearTimeout(timer);
+          cleanup();
+          reject(new Error('Gagal memuat skrip dari Apps Script'));
+        };
 
-          // Muat SELURUH baris dari 4 tab Google Sheets agar Riwayat & Excel 100% lengkap
-          const syncedRecords = response.records.map((rec, idx) => {
-            const cleanTgl = normalizeDateString(rec.tanggal);
-            const cleanWkt = normalizeTimeString(rec.waktuSubmit);
-            const cleanNim = String(rec.nim || '-').trim();
-            const cleanSec = normalizeSectionName(rec.section);
+        script.src = `${url}${separator}callback=${callbackName}&_t=${Date.now()}`;
+        document.body.appendChild(script);
+      });
+    }
 
-            const existingLocal = attendanceLogs.find(
-              old =>
-                normalizeDateString(old.tanggal) === cleanTgl &&
-                String(old.nim || '').trim().toLowerCase() === cleanNim.toLowerCase() &&
-                normalizeSectionName(old.section) === cleanSec
-            );
+    async function syncFromGoogleSheets(silent = false) {
+      if (!appConfig.scriptUrl) {
+        if (!silent) showToast('Masukkan URL Apps Script di tab Pengaturan terlebih dahulu.', 'error');
+        return;
+      }
 
+      const syncBtn = document.getElementById('syncSheetsBtn');
+      if (syncBtn) syncBtn.classList.add('opacity-60');
+
+      try {
+        let data = null;
+        try {
+          data = await fetchJsonpFromAppsScript(appConfig.scriptUrl);
+        } catch (jsonpErr) {
+          const res = await fetch(`${appConfig.scriptUrl}?_t=${Date.now()}`);
+          data = await res.json();
+        }
+
+        if (data && data.status === 'success' && Array.isArray(data.records)) {
+          // Simpan preview foto lokal jika ada kecocokan NIM + Tanggal + Waktu
+          const localPhotoMap = {};
+          attendanceLogs.forEach((item) => {
+            if (item.photoPreview) {
+              localPhotoMap[`${item.tanggal}_${item.nim}_${item.section}`] = item.photoPreview;
+            }
+          });
+
+          const syncedRecords = data.records.map((rec, idx) => {
+            const key = `${rec.tanggal}_${rec.nim}_${rec.section}`;
             return {
               id: Date.now() + idx,
-              tanggal: cleanTgl,
-              waktuSubmit: cleanWkt,
-              nim: cleanNim,
-              nama: String(rec.nama || '-').trim(),
-              section: cleanSec,
-              instrumen: String(rec.instrumen || '-').trim(),
-              status: String(rec.status || 'Hadir').trim(),
-              koordinat: String(rec.koordinat || '-').trim(),
+              tanggal: String(rec.tanggal || '-'),
+              waktuSubmit: String(rec.waktuSubmit || '-'),
+              nim: String(rec.nim || '-'),
+              nama: String(rec.nama || '-'),
+              section: String(rec.section || 'Brass'),
+              instrumen: String(rec.instrumen || '-'),
+              status: String(rec.status || 'Hadir'),
+              koordinat: String(rec.koordinat || '-'),
               jarak: rec.jarak !== undefined && rec.jarak !== null ? rec.jarak : '-',
-              linkFoto: String(rec.linkFoto || '-').trim(),
-              keterangan: String(rec.keterangan || '-').trim(),
-              localPhoto: existingLocal ? (existingLocal.localPhoto || '') : '',
+              linkFoto: String(rec.linkFoto || '-'),
+              keterangan: rec.keterangan && rec.keterangan !== '-' ? String(rec.keterangan) : '',
+              photoPreview: localPhotoMap[key] || '',
               synced: true
             };
           });
 
-          // Urutkan terbaru di paling atas
+          // Jadikan Google Sheets sebagai sumber tunggal untuk semua data tersinkron
           attendanceLogs = syncedRecords.reverse();
           persistAttendanceLogs();
           renderRiwayat();
 
           if (!silent) {
-            showToast(`Sinkron berhasil! (${attendanceLogs.length} data dari Sheets)`, 'success');
+            showToast(`Berhasil sinkron ${attendanceLogs.length} data dari Google Sheets!`, 'success');
           }
-          resolve(true);
-        };
+        } else if (!silent) {
+          showToast('Respons Google Sheets tidak valid.', 'error');
+        }
+      } catch (err) {
+        console.error('Sync error:', err);
+        if (!silent) {
+          showToast('Gagal sinkron Google Sheets. Periksa koneksi & URL Apps Script.', 'error');
+        }
+      } finally {
+        if (syncBtn) syncBtn.classList.remove('opacity-60');
+      }
+    }
 
-        scriptEl.onerror = () => {
-          clearTimeout(timeoutId);
-          cleanup();
-          if (!silent) showToast('Gagal terhubung ke URL Apps Script.', 'error');
-          resolve(false);
-        };
+    async function exportToExcel() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum termuat. Periksa koneksi internet.', 'error');
+        return;
+      }
 
-        scriptEl.src = scriptUrl;
-        document.body.appendChild(scriptEl);
+      if (appConfig.scriptUrl) {
+        showToast('Menarik data terbaru dari 4 tab Google Sheets...', 'info');
+        await syncFromGoogleSheets(true);
+      }
+
+      if (attendanceLogs.length === 0) {
+        showToast('Belum ada data riwayat untuk diekspor.', 'error');
+        return;
+      }
+
+      const wb = XLSX.utils.book_new();
+      const sections = ['Brass', 'Battery', 'Pit', 'Color Guard'];
+
+      sections.forEach((secName) => {
+        const secRows = attendanceLogs
+          .filter((item) => (item.section || '').toLowerCase() === secName.toLowerCase())
+          .slice()
+          .reverse()
+          .map((item, idx) => ({
+            'No': idx + 1,
+            'Tanggal': item.tanggal || '-',
+            'Waktu Submit': item.waktuSubmit || '-',
+            'NIM': item.nim || '-',
+            'Nama Lengkap': item.nama || '-',
+            'Section': secName,
+            'Instrumen / Peran': item.instrumen || '-',
+            'Status Kehadiran': item.status || 'Hadir',
+            'Koordinat GPS': item.koordinat || '-',
+            'Jarak dari GOR (m)': item.jarak !== undefined ? item.jarak : '-',
+            'Link Foto Bukti': item.linkFoto || '-',
+            'Keterangan': item.keterangan || '-'
+          }));
+
+        const sheetData = secRows.length > 0
+          ? secRows
+          : [{
+              'No': '-',
+              'Tanggal': '-',
+              'Waktu Submit': '-',
+              'NIM': '-',
+              'Nama Lengkap': 'Belum ada data',
+              'Section': secName,
+              'Instrumen / Peran': '-',
+              'Status Kehadiran': '-',
+              'Koordinat GPS': '-',
+              'Jarak dari GOR (m)': '-',
+              'Link Foto Bukti': '-',
+              'Keterangan': '-'
+            }];
+
+        const ws = XLSX.utils.json_to_sheet(sheetData);
+        ws['!cols'] = [
+          { wch: 5 }, { wch: 13 }, { wch: 13 }, { wch: 15 }, { wch: 24 },
+          { wch: 14 }, { wch: 18 }, { wch: 16 }, { wch: 22 }, { wch: 16 },
+          { wch: 30 }, { wch: 24 }
+        ];
+        XLSX.utils.book_append_sheet(wb, ws, secName);
       });
+
+      const fileName = `Absensi_Barabas_${getTodayDateWIB()}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+      showToast(`File ${fileName} berhasil diunduh!`, 'success');
     }
 
     // =========================================================================
-    // 8. PENYIMPANAN LOKAL, FILTER, RENDER RIWAYAT & EKSPOR EXCEL
+    // 8. RENDER RIWAYAT, FILTER & STATISTIK
+    // =========================================================================
+    function setSectionFilter(sec) {
+      activeSectionFilter = sec;
+      document.querySelectorAll('.sec-pill').forEach((btn) => {
+        if (btn.getAttribute('data-sec') === sec) {
+          btn.classList.add('bg-crimson-600', 'text-white', 'font-bold');
+          btn.classList.remove('bg-slate-800', 'text-slate-300', 'border', 'border-slate-700');
+        } else {
+          btn.classList.remove('bg-crimson-600', 'text-white', 'font-bold');
+          btn.classList.add('bg-slate-800', 'text-slate-300', 'border', 'border-slate-700');
+        }
+      });
+      renderRiwayat();
+    }
+
+    function resetHistoryFilters() {
+      const dateSelect = document.getElementById('filterDateSelect');
+      if (dateSelect) dateSelect.value = 'ALL';
+      setSectionFilter('Semua');
+    }
+
+    function renderRiwayat() {
+      const listContainer = document.getElementById('riwayatList');
+      const dateSelect = document.getElementById('filterDateSelect');
+      const navBadge = document.getElementById('navRiwayatBadge');
+      if (!listContainer) return;
+
+      if (navBadge) navBadge.textContent = attendanceLogs.length;
+
+      // Perbarui opsi dropdown tanggal
+      if (dateSelect) {
+        const currentSelectedDate = dateSelect.value || 'ALL';
+        const uniqueDates = [...new Set(attendanceLogs.map((i) => i.tanggal).filter(Boolean))].sort().reverse();
+        dateSelect.innerHTML = `<option value="ALL">Semua Tanggal (${attendanceLogs.length})</option>` +
+          uniqueDates.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+        dateSelect.value = uniqueDates.includes(currentSelectedDate) ? currentSelectedDate : 'ALL';
+      }
+
+      const selectedDate = dateSelect ? dateSelect.value : 'ALL';
+
+      const filtered = attendanceLogs.filter((item) => {
+        const matchDate = selectedDate === 'ALL' || item.tanggal === selectedDate;
+        const matchSec = activeSectionFilter === 'Semua' ||
+          (item.section || '').toLowerCase() === activeSectionFilter.toLowerCase();
+        return matchDate && matchSec;
+      });
+
+      // Hitung statistik ringkasan
+      const total = filtered.length;
+      const hadir = filtered.filter((i) => i.status === 'Hadir').length;
+      const terlambat = filtered.filter((i) => i.status === 'Terlambat').length;
+      const izinSakit = filtered.filter((i) => i.status === 'Izin' || i.status === 'Sakit').length;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statHadir').textContent = hadir;
+      document.getElementById('statTerlambat').textContent = terlambat;
+      document.getElementById('statIzinSakit').textContent = izinSakit;
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `
+          <div class="rounded-2xl bg-navy-900 border border-slate-800 p-8 text-center">
+            <p class="text-sm font-semibold text-slate-300">Belum ada data presensi</p>
+            <p class="text-xs text-slate-400 mt-1">Tekan "Sinkron Sheets" untuk memuat data dari Google Sheets.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const statusBadgeColors = {
+        'Hadir': 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+        'Terlambat': 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+        'Izin': 'bg-sky-500/15 text-sky-400 border-sky-500/30',
+        'Sakit': 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30'
+      };
+
+      listContainer.innerHTML = filtered.map((item) => {
+        const badgeStyle = statusBadgeColors[item.status] || statusBadgeColors['Hadir'];
+        const hasDriveLink = item.linkFoto && item.linkFoto.startsWith('http');
+
+        let thumbHtml = `
+          <div class="w-14 h-14 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-[10px] text-slate-400 font-semibold shrink-0 text-center px-1">
+            No Foto
+          </div>
+        `;
+        if (item.photoPreview) {
+          thumbHtml = `<img src="${item.photoPreview}" alt="Foto" class="w-14 h-14 rounded-xl object-cover border border-slate-700 shrink-0" />`;
+        } else if (hasDriveLink) {
+          thumbHtml = `
+            <a href="${escapeHtml(item.linkFoto)}" target="_blank" rel="noopener"
+              class="w-14 h-14 rounded-xl bg-sky-950/50 border border-sky-700/50 flex flex-col items-center justify-center text-[10px] text-sky-400 font-bold shrink-0 text-center px-1 hover:underline">
+              <span>Lihat</span>
+              <span>Foto</span>
+            </a>
+          `;
+        }
+
+        const ketHtml = item.keterangan
+          ? `<div class="mt-2 rounded-lg bg-slate-800/60 px-2.5 py-1.5 text-[11px] text-slate-300 border border-slate-700/60">${escapeHtml(item.keterangan)}</div>`
+          : '';
+
+        return `
+          <div class="rounded-2xl bg-navy-900 border border-slate-800 p-3.5 shadow-sm">
+            <div class="flex items-start gap-3">
+              ${thumbHtml}
+              <div class="flex-1 min-w-0">
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="text-sm font-bold text-white truncate">${escapeHtml(item.nama)}</h3>
+                  <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold border shrink-0 ${badgeStyle}">
+                    ${escapeHtml(item.status)}
+                  </span>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5 truncate">
+                  ${escapeHtml(item.nim)} • <span class="text-amber-400 font-semibold">${escapeHtml(item.section)}</span> (${escapeHtml(item.instrumen)})
+                </p>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-slate-400 mt-1.5">
+                  <span>📅 ${escapeHtml(item.tanggal)}</span>
+                  <span>⏰ ${escapeHtml(item.waktuSubmit)}</span>
+                  <span>📍 ${escapeHtml(item.jarak)} m</span>
+                  <span class="${item.synced ? 'text-emerald-400' : 'text-amber-400'} font-semibold">
+                    ${item.synced ? '✓ Sheets' : '• Lokal'}
+                  </span>
+                </div>
+              </div>
+            </div>
+            ${ketHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 9. PENYIMPANAN CONFIG, KOORDINAT LOKASI & TOAST NOTIFICATION
     // =========================================================================
     function loadConfig() {
       try {
@@ -1056,7 +1292,8 @@
         return {
           scriptUrl: saved.scriptUrl || DEFAULT_CONFIG.scriptUrl,
           targetLat: saved.targetLat !== undefined ? Number(saved.targetLat) : DEFAULT_CONFIG.targetLat,
-          targetLng: saved.targetLng !== undefined ? Number(saved.targetLng) : DEFAULT_CONFIG.targetLng
+          targetLng: saved.targetLng !== undefined ? Number(saved.targetLng) : DEFAULT_CONFIG.targetLng,
+          maxRadius: saved.maxRadius !== undefined ? Number(saved.maxRadius) : DEFAULT_CONFIG.maxRadius
         };
       } catch (e) {
         return { ...DEFAULT_CONFIG };
@@ -1069,8 +1306,8 @@
 
     function loadAttendanceLogs() {
       try {
-        const raw = JSON.parse(localStorage.getItem('barabas_logs') || '[]');
-        return Array.isArray(raw) ? raw : [];
+        const saved = JSON.parse(localStorage.getItem('barabas_logs') || '[]');
+        return Array.isArray(saved) ? saved : [];
       } catch (e) {
         return [];
       }
@@ -1080,226 +1317,97 @@
       try {
         localStorage.setItem('barabas_logs', JSON.stringify(attendanceLogs));
       } catch (e) {
-        // Jika localStorage penuh karena foto base64, hapus foto lokal lama lalu simpan ulang
-        attendanceLogs = attendanceLogs.map((item, i) => i > 10 ? { ...item, localPhoto: '' } : item);
-        localStorage.setItem('barabas_logs', JSON.stringify(attendanceLogs));
+        console.warn('Penyimpanan lokal penuh:', e);
       }
     }
 
-    function saveAttendanceLog(newEntry) {
-      const cleanTgl = normalizeDateString(newEntry.tanggal);
-      const cleanWkt = normalizeTimeString(newEntry.waktuSubmit);
-      const cleanNim = String(newEntry.nim || '').trim().toLowerCase();
-      const cleanSec = normalizeSectionName(newEntry.section);
-
-      // Hanya cegah duplikat jika tanggal, jam submit, NIM, dan section persis sama
-      attendanceLogs = attendanceLogs.filter(
-        item => !(
-          normalizeDateString(item.tanggal) === cleanTgl &&
-          normalizeTimeString(item.waktuSubmit) === cleanWkt &&
-          String(item.nim || '').trim().toLowerCase() === cleanNim &&
-          normalizeSectionName(item.section) === cleanSec
-        )
-      );
-
-      attendanceLogs.unshift({ ...newEntry, section: cleanSec });
-      persistAttendanceLogs();
-    }
-
-    function setSectionFilter(sec) {
-      activeSectionFilter = sec;
-      document.querySelectorAll('.sec-pill').forEach(btn => {
-        if (btn.dataset.sec === sec) {
-          btn.className = 'sec-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-crimson-600 text-white shrink-0 transition';
-        } else {
-          btn.className = 'sec-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 shrink-0 transition';
-        }
-      });
-      renderRiwayat();
-    }
-
-    function resetHistoryFilters() {
-      document.getElementById('filterDateSelect').value = 'ALL';
-      setSectionFilter('Semua');
-    }
-
-    function renderRiwayat() {
-      // Perbarui opsi filter tanggal
-      const dateSelect = document.getElementById('filterDateSelect');
-      const currentSelectedDate = dateSelect.value || 'ALL';
-      const uniqueDates = [...new Set(attendanceLogs.map(item => normalizeDateString(item.tanggal)).filter(d => d && d !== '-'))];
-
-      dateSelect.innerHTML = `<option value="ALL">Semua Tanggal (${uniqueDates.length} Hari)</option>` +
-        uniqueDates.map(d => `<option value="${d}" ${d === currentSelectedDate ? 'selected' : ''}>${d}</option>`).join('');
-
-      const activeDate = dateSelect.value || 'ALL';
-
-      // Filter data
-      const filtered = attendanceLogs.filter(item => {
-        const matchSec = activeSectionFilter === 'Semua' || item.section === activeSectionFilter;
-        const matchDate = activeDate === 'ALL' || normalizeDateString(item.tanggal) === activeDate;
-        return matchSec && matchDate;
-      });
-
-      // Hitung statistik
-      const total = filtered.length;
-      const hadir = filtered.filter(i => i.status === 'Hadir').length;
-      const terlambat = filtered.filter(i => i.status === 'Terlambat').length;
-      const izinSakit = filtered.filter(i => i.status === 'Izin' || i.status === 'Sakit').length;
-
-      document.getElementById('statTotal').textContent = total;
-      document.getElementById('statHadir').textContent = hadir;
-      document.getElementById('statTerlambat').textContent = terlambat;
-      document.getElementById('statIzinSakit').textContent = izinSakit;
-      document.getElementById('navRiwayatBadge').textContent = attendanceLogs.length;
-
-      const listEl = document.getElementById('riwayatList');
-      if (filtered.length === 0) {
-        listEl.innerHTML = `
-          <div class="rounded-2xl bg-navy-900 border border-slate-800 p-8 text-center">
-            <p class="text-sm font-semibold text-slate-300">Belum ada data presensi</p>
-            <p class="text-xs text-slate-400 mt-1">Tekan tombol "Sinkron Sheets" untuk memuat data dari Google Sheets.</p>
-          </div>
-        `;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(item => {
-        const statusColors = {
-          'Hadir': 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-          'Terlambat': 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-          'Izin': 'bg-sky-500/15 text-sky-400 border-sky-500/30',
-          'Sakit': 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30'
-        };
-        const badgeClass = statusColors[item.status] || statusColors['Hadir'];
-
-        const thumbHtml = item.localPhoto
-          ? `<img src="${item.localPhoto}" alt="Foto" class="w-14 h-14 rounded-xl object-cover border border-slate-700 shrink-0" />`
-          : (item.linkFoto && item.linkFoto !== '-' && item.linkFoto.startsWith('http'))
-            ? `<a href="${item.linkFoto}" target="_blank" rel="noopener" class="w-14 h-14 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center text-[10px] font-bold text-amber-400 shrink-0 text-center p-1">Lihat<br/>Foto</a>`
-            : `<div class="w-14 h-14 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-center text-[10px] text-slate-400 shrink-0">No Foto</div>`;
-
-        const ketHtml = (item.keterangan && item.keterangan !== '-')
-          ? `<div class="mt-2 px-2.5 py-1.5 rounded-lg bg-slate-800/70 text-[11px] text-slate-300 border border-slate-700/60">${escapeHtml(item.keterangan)}</div>`
-          : '';
-
-        return `
-          <div class="rounded-2xl bg-navy-900 border border-slate-800 p-3.5 shadow-sm">
-            <div class="flex items-start gap-3">
-              ${thumbHtml}
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-2">
-                  <h3 class="text-sm font-bold text-white truncate">${escapeHtml(item.nama)}</h3>
-                  <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold border ${badgeClass} shrink-0">${escapeHtml(item.status)}</span>
-                </div>
-                <p class="text-xs text-slate-400 mt-0.5 truncate">
-                  ${escapeHtml(item.nim)} • <span class="text-amber-400 font-semibold">${escapeHtml(item.section)}</span> (${escapeHtml(item.instrumen)})
-                </p>
-                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-slate-400 mt-1.5">
-                  <span>📅 ${escapeHtml(normalizeDateString(item.tanggal))}</span>
-                  <span>⏰ ${escapeHtml(normalizeTimeString(item.waktuSubmit))}</span>
-                  <span>📍 ${escapeHtml(String(item.jarak))} m</span>
-                  <span class="${item.synced ? 'text-emerald-400 font-semibold' : 'text-amber-400'}">
-                    ${item.synced ? '✓ Sheets' : '• Lokal'}
-                  </span>
-                </div>
-                ${ketHtml}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    async function exportToExcel() {
-      if (typeof XLSX === 'undefined') {
-        showToast('Library Excel belum termuat, periksa koneksi internet.', 'error');
-        return;
-      }
-
-      // Tarik data terbaru langsung dari 4 tab Google Sheets sebelum membuat file Excel
-      if (appConfig.scriptUrl) {
-        showToast('Mengambil data terbaru dari Google Sheets...', 'info');
-        await syncFromGoogleSheets(true);
-      }
-
-      if (attendanceLogs.length === 0) {
-        showToast('Belum ada data untuk diekspor.', 'info');
-        return;
-      }
-
-      const wb = XLSX.utils.book_new();
-      const sections = ['Brass', 'Battery', 'Pit', 'Color Guard'];
-
-      sections.forEach(sec => {
-        // Urutkan kronologis (terlama ke terbaru) seperti urutan baris di Google Sheets
-        const rows = attendanceLogs
-          .filter(item => normalizeSectionName(item.section) === sec)
-          .slice()
-          .reverse()
-          .map((item, idx) => ({
-            'No': idx + 1,
-            'Tanggal': normalizeDateString(item.tanggal),
-            'Waktu Submit': normalizeTimeString(item.waktuSubmit),
-            'NIM': item.nim,
-            'Nama Lengkap': item.nama,
-            'Section': sec,
-            'Instrumen / Peran': item.instrumen,
-            'Status Kehadiran': item.status,
-            'Koordinat GPS': item.koordinat,
-            'Jarak dari GOR (m)': item.jarak,
-            'Link Foto Bukti': item.linkFoto || '-',
-            'Keterangan': item.keterangan || '-'
-          }));
-
-        const ws = XLSX.utils.json_to_sheet(rows.length > 0 ? rows : [{ 'Info': `Belum ada data pada section ${sec}` }]);
-        XLSX.utils.book_append_sheet(wb, ws, sec);
-      });
-
-      const fileName = `Absensi_Barabas_${getTodayDateWIB()}.xlsx`;
-      XLSX.writeFile(wb, fileName);
-      showToast(`Berhasil ekspor ${attendanceLogs.length} data ke ${fileName}`, 'success');
-    }
-
-    // =========================================================================
-    // 9. PENGATURAN & UTILITAS UI
-    // =========================================================================
     function loadSettingsInputs() {
       document.getElementById('settingScriptUrl').value = appConfig.scriptUrl || '';
       document.getElementById('settingLat').value = appConfig.targetLat;
       document.getElementById('settingLng').value = appConfig.targetLng;
+      const radInput = document.getElementById('settingRadius');
+      if (radInput) radInput.value = appConfig.maxRadius || DEFAULT_CONFIG.maxRadius;
     }
 
     function saveScriptSettings() {
       const urlVal = document.getElementById('settingScriptUrl').value.trim();
       appConfig.scriptUrl = urlVal;
       persistConfig();
-      showToast('URL Apps Script berhasil disimpan!', 'success');
-      if (urlVal) syncFromGoogleSheets();
+      showToast('URL Google Apps Script disimpan!', 'success');
+      if (urlVal) syncFromGoogleSheets(false);
+    }
+
+    function handleCoordPaste(val) {
+      if (val && val.includes(',')) {
+        const parts = val.split(',');
+        if (parts.length >= 2) {
+          const lat = parseFloat(parts[0].trim());
+          const lng = parseFloat(parts[1].trim());
+          if (!isNaN(lat) && !isNaN(lng)) {
+            document.getElementById('settingLat').value = lat;
+            document.getElementById('settingLng').value = lng;
+            showToast('Koordinat Google Maps otomatis dipisahkan!', 'info');
+          }
+        }
+      }
     }
 
     function useCurrentLocationAsTarget() {
-      if (currentGPS.lat === null || currentGPS.lng === null) {
-        showToast('GPS belum terkunci, tekan Perbarui GPS dulu.', 'error');
+      if (!navigator.geolocation) {
+        showToast('Browser tidak mendukung GPS.', 'error');
         return;
       }
-      document.getElementById('settingLat').value = currentGPS.lat.toFixed(6);
-      document.getElementById('settingLng').value = currentGPS.lng.toFixed(6);
-      showToast('Koordinat GPS saat ini diisikan ke form.', 'info');
+      showToast('Mengambil koordinat GPS saat ini...', 'info');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = Number(pos.coords.latitude.toFixed(6));
+          const lng = Number(pos.coords.longitude.toFixed(6));
+          document.getElementById('settingLat').value = lat;
+          document.getElementById('settingLng').value = lng;
+          appConfig.targetLat = lat;
+          appConfig.targetLng = lng;
+          persistConfig();
+          refreshGPS(false);
+          showToast('Titik latihan diperbarui ke posisi GPS Anda saat ini!', 'success');
+        },
+        (err) => {
+          showToast(`Gagal mengambil lokasi GPS: ${err.message}`, 'error');
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
+    function resetDefaultLocation() {
+      document.getElementById('settingLat').value = DEFAULT_CONFIG.targetLat;
+      document.getElementById('settingLng').value = DEFAULT_CONFIG.targetLng;
+      const radInput = document.getElementById('settingRadius');
+      if (radInput) radInput.value = DEFAULT_CONFIG.maxRadius;
+      appConfig.targetLat = DEFAULT_CONFIG.targetLat;
+      appConfig.targetLng = DEFAULT_CONFIG.targetLng;
+      appConfig.maxRadius = DEFAULT_CONFIG.maxRadius;
+      persistConfig();
+      refreshGPS(true);
+      showToast('Koordinat & radius dikembalikan ke default GOR Polije.', 'info');
     }
 
     function saveLocationSettings() {
       const lat = parseFloat(document.getElementById('settingLat').value);
       const lng = parseFloat(document.getElementById('settingLng').value);
+      const radVal = parseInt(document.getElementById('settingRadius').value, 10);
       if (isNaN(lat) || isNaN(lng)) {
         showToast('Format koordinat tidak valid!', 'error');
         return;
       }
+      if (isNaN(radVal) || radVal < 10) {
+        showToast('Batas radius minimal 10 meter!', 'error');
+        return;
+      }
       appConfig.targetLat = lat;
       appConfig.targetLng = lng;
+      appConfig.maxRadius = radVal;
       persistConfig();
-      refreshGPS();
-      showToast('Titik koordinat latihan disimpan!', 'success');
+      refreshGPS(false);
+      showToast(`Titik latihan & batas radius (${radVal} m) disimpan!`, 'success');
     }
 
     function handleClearLocalCache() {

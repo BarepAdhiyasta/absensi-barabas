@@ -531,6 +531,301 @@
 
   <script>
     // =========================================================================
+    // 1. KONFIGURASI DEFAULT, DATA INSTRUMEN & STATE APLIKASI
+    // =========================================================================
+    const DEFAULT_CONFIG = {
+      scriptUrl: '',
+      targetLat: -8.159856,
+      targetLng: 113.720610,
+      maxRadius: 150
+    };
+
+    const INSTRUMEN_BY_SECTION = {
+      'Brass': [
+        'Trumpet 1', 'Trumpet 2', 'Trumpet 3',
+        'Mellophone 1', 'Mellophone 2',
+        'Baritone 1', 'Baritone 2', 'Euphonium', 'Tuba / Contra'
+      ],
+      'Battery': [
+        'Snare Drum', 'Tenor / Quint Tom',
+        'Bass Drum 1', 'Bass Drum 2', 'Bass Drum 3', 'Bass Drum 4', 'Bass Drum 5',
+        'Cymbals'
+      ],
+      'Pit': [
+        'Marimba', 'Vibraphone', 'Xylophone', 'Glockenspiel / Bells',
+        'Timpani', 'Drum Set', 'Auxiliary Percussion', 'Synthesizer / Bass'
+      ],
+      'Color Guard': [
+        'Flag', 'Rifle', 'Sabre', 'Dance / Ensemble'
+      ]
+    };
+
+    let appConfig = loadConfig();
+    let attendanceLogs = loadAttendanceLogs();
+    let currentGPS = { lat: null, lng: null, distance: null };
+    let compressedPhotoData = '';
+    let isSubmittingForm = false;
+    let lastSubKey = '';
+    let lastSubTime = 0;
+    let activeSectionFilter = 'Semua';
+    let clearCacheStep = 0;
+    let deferredInstallPrompt = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initThemeMode();
+      startLiveClock();
+      onSectionChange();
+      loadSettingsInputs();
+      renderRiwayat();
+      refreshGPS(false);
+      registerServiceWorker();
+
+      if (appConfig.scriptUrl) {
+        syncFromGoogleSheets(true);
+      }
+    });
+
+    // =========================================================================
+    // 2. JAM WIB REAL-TIME, TEMA DARK/LIGHT & NAVIGASI TAB
+    // =========================================================================
+    function getTodayDateWIB() {
+      try {
+        return new Intl.DateTimeFormat('sv-SE', {
+          timeZone: 'Asia/Jakarta',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(new Date());
+      } catch (e) {
+        return new Date().toISOString().slice(0, 10);
+      }
+    }
+
+    function getCurrentTimeWIB() {
+      try {
+        return new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Jakarta',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).format(new Date());
+      } catch (e) {
+        return new Date().toTimeString().slice(0, 8);
+      }
+    }
+
+    function startLiveClock() {
+      const updateClock = () => {
+        const el = document.getElementById('liveClock');
+        if (el) el.textContent = `${getCurrentTimeWIB()} WIB`;
+      };
+      updateClock();
+      setInterval(updateClock, 1000);
+    }
+
+    function initThemeMode() {
+      const savedTheme = localStorage.getItem('barabas_theme') || 'dark';
+      const htmlEl = document.documentElement;
+      const sunIcon = document.getElementById('themeSunIcon');
+      const moonIcon = document.getElementById('themeMoonIcon');
+      const metaTheme = document.getElementById('metaThemeColor');
+
+      if (savedTheme === 'light') {
+        htmlEl.classList.remove('dark');
+        if (sunIcon) sunIcon.classList.add('hidden');
+        if (moonIcon) moonIcon.classList.remove('hidden');
+        if (metaTheme) metaTheme.setAttribute('content', '#F8FAFC');
+      } else {
+        htmlEl.classList.add('dark');
+        if (sunIcon) sunIcon.classList.remove('hidden');
+        if (moonIcon) moonIcon.classList.add('hidden');
+        if (metaTheme) metaTheme.setAttribute('content', '#0F172A');
+      }
+    }
+
+    function toggleThemeMode() {
+      const isCurrentlyDark = document.documentElement.classList.contains('dark');
+      localStorage.setItem('barabas_theme', isCurrentlyDark ? 'light' : 'dark');
+      initThemeMode();
+    }
+
+    function switchTab(tabName) {
+      const tabs = ['presensi', 'riwayat', 'pengaturan'];
+      tabs.forEach((t) => {
+        const sectionEl = document.getElementById(`tab-${t}`);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (!sectionEl || !navBtn) return;
+
+        if (t === tabName) {
+          sectionEl.classList.remove('hidden');
+          navBtn.classList.add('bg-crimson-600/15', 'border', 'border-crimson-600/40', 'text-white');
+          navBtn.classList.remove('text-slate-400');
+          const icon = navBtn.querySelector('svg');
+          if (icon) icon.classList.add('text-crimson-500');
+        } else {
+          sectionEl.classList.add('hidden');
+          navBtn.classList.remove('bg-crimson-600/15', 'border', 'border-crimson-600/40', 'text-white');
+          navBtn.classList.add('text-slate-400');
+          const icon = navBtn.querySelector('svg');
+          if (icon) icon.classList.remove('text-crimson-500');
+        }
+      });
+
+      if (tabName === 'riwayat') {
+        renderRiwayat();
+      }
+    }
+
+    function onSectionChange() {
+      const sectionEl = document.getElementById('inputSection');
+      const instrumenEl = document.getElementById('inputInstrumen');
+      const badgeEl = document.getElementById('headerTargetSection');
+      if (!sectionEl || !instrumenEl) return;
+
+      const selectedSection = sectionEl.value;
+      if (badgeEl) badgeEl.textContent = selectedSection;
+
+      const list = INSTRUMEN_BY_SECTION[selectedSection] || [];
+      instrumenEl.innerHTML = list
+        .map((item) => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`)
+        .join('');
+    }
+
+    // =========================================================================
+    // 3. GPS LOKASI LATIHAN & VALIDASI RADIUS GOR
+    // =========================================================================
+    function calculateHaversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Math.round(R * c);
+    }
+
+    function refreshGPS(showNotification = false) {
+      const dotEl = document.getElementById('gpsStatusDot');
+      const statusEl = document.getElementById('gpsStatusText');
+      const coordEl = document.getElementById('gpsCoordText');
+      const targetEl = document.getElementById('gpsTargetText');
+      const badgeEl = document.getElementById('gpsDistanceBadge');
+      const maxRad = Number(appConfig.maxRadius) || 150;
+
+      if (targetEl) {
+        targetEl.textContent = `Target: ${appConfig.targetLat.toFixed(6)}, ${appConfig.targetLng.toFixed(6)} (Maks ${maxRad} m)`;
+      }
+
+      if (!navigator.geolocation) {
+        if (statusEl) statusEl.textContent = 'Perangkat tidak mendukung GPS';
+        updateSubmitRestrictionState();
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = 'Mendeteksi koordinat...';
+      if (dotEl) dotEl.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+
+      const onSuccess = (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const dist = calculateHaversineMeters(lat, lng, appConfig.targetLat, appConfig.targetLng);
+        const inside = dist <= maxRad;
+
+        currentGPS = { lat, lng, distance: dist };
+
+        if (coordEl) coordEl.textContent = `Anda: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+        if (badgeEl) {
+          badgeEl.textContent = `${dist} m`;
+          badgeEl.className = inside
+            ? 'px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/40'
+            : 'px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-crimson-600/20 text-crimson-500 border border-crimson-600/40';
+        }
+        if (statusEl) {
+          statusEl.textContent = inside
+            ? 'Berada di Area Latihan'
+            : `Di Luar Radius Latihan (Maks ${maxRad} m)`;
+        }
+        if (dotEl) {
+          dotEl.className = inside
+            ? 'w-2.5 h-2.5 rounded-full bg-emerald-400'
+            : 'w-2.5 h-2.5 rounded-full bg-crimson-500';
+        }
+
+        updateSubmitRestrictionState();
+        if (showNotification) {
+          showToast(`GPS diperbarui (${dist} m dari titik GOR)`, 'success');
+        }
+      };
+
+      const onError = (err) => {
+        if (err.code === 3 || err.code === 2) {
+          navigator.geolocation.getCurrentPosition(
+            onSuccess,
+            (fallbackErr) => {
+              currentGPS = { lat: null, lng: null, distance: null };
+              if (statusEl) statusEl.textContent = 'Izin lokasi belum aktif / sinyal lemah';
+              if (coordEl) coordEl.textContent = fallbackErr.message || 'Gagal membaca lokasi';
+              if (dotEl) dotEl.className = 'w-2.5 h-2.5 rounded-full bg-crimson-500';
+              if (badgeEl) badgeEl.textContent = '-- m';
+              updateSubmitRestrictionState();
+              if (showNotification) showToast(`Gagal GPS: ${fallbackErr.message}`, 'error');
+            },
+            { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+          );
+          return;
+        }
+
+        currentGPS = { lat: null, lng: null, distance: null };
+        if (statusEl) statusEl.textContent = 'Izin lokasi ditolak / belum aktif';
+        if (coordEl) coordEl.textContent = err.message || 'Aktifkan GPS di pengaturan HP';
+        if (dotEl) dotEl.className = 'w-2.5 h-2.5 rounded-full bg-crimson-500';
+        if (badgeEl) badgeEl.textContent = '-- m';
+        updateSubmitRestrictionState();
+        if (showNotification) showToast(`Gagal GPS: ${err.message}`, 'error');
+      };
+
+      navigator.geolocation.getCurrentPosition(onSuccess, onError, {
+        enableHighAccuracy: true,
+        timeout: 8000,
+        maximumAge: 0
+      });
+    }
+
+    function updateSubmitRestrictionState() {
+      const statusRadio = document.querySelector('input[name="statusKehadiran"]:checked');
+      const status = statusRadio ? statusRadio.value : 'Hadir';
+      const warnBox = document.getElementById('radiusWarningBox');
+      const warnText = document.getElementById('radiusWarningText');
+      const submitBtn = document.getElementById('submitAttendanceBtn');
+      const maxRad = Number(appConfig.maxRadius) || 150;
+
+      if (!warnBox || !warnText || !submitBtn) return;
+
+      if (status === 'Izin' || status === 'Sakit') {
+        warnBox.classList.add('hidden');
+        submitBtn.classList.remove('opacity-70');
+        return;
+      }
+
+      if (currentGPS.distance === null) {
+        warnBox.classList.remove('hidden');
+        warnText.textContent = 'GPS belum terdeteksi. Aktifkan lokasi HP dan tekan "Perbarui GPS" untuk absen Hadir/Terlambat.';
+        submitBtn.classList.add('opacity-70');
+      } else if (currentGPS.distance > maxRad) {
+        warnBox.classList.remove('hidden');
+        warnText.textContent = `Jarak Anda ${currentGPS.distance} m dari GOR (batas maksimal ${maxRad} m). Absen Hadir/Terlambat dikunci.`;
+        submitBtn.classList.add('opacity-70');
+      } else {
+        warnBox.classList.add('hidden');
+        submitBtn.classList.remove('opacity-70');
+      }
+    }
+
+    // =========================================================================
     // 4. PEMILIH KAMERA / FILE & KOMPRESI FOTO BUKTI KEHADIRAN
     // =========================================================================
     function openPhotoPicker() {

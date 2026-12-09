@@ -535,8 +535,8 @@
 
     const DEFAULT_CONFIG = {
       scriptUrl: DEFAULT_SCRIPT_URL,
-      targetLat: -8.159812, // GOR Perjuangan 45 Politeknik Negeri Jember
-      targetLng: 113.723121,
+      targetLat: -8.159856, // GOR Djoeang 45 Politeknik Negeri Jember
+      targetLng: 113.720610,
       maxRadius: 150 // Batas maksimal jarak absen Hadir/Terlambat dalam meter
     };
 
@@ -1318,10 +1318,19 @@
     function loadConfig() {
       try {
         const saved = JSON.parse(localStorage.getItem('barabas_config') || '{}');
+        let lat = saved.targetLat !== undefined ? Number(saved.targetLat) : DEFAULT_CONFIG.targetLat;
+        let lng = saved.targetLng !== undefined ? Number(saved.targetLng) : DEFAULT_CONFIG.targetLng;
+
+        // Migrasikan otomatis jika perangkat masih menyimpan titik default lama
+        if (lat === -8.159812 && lng === 113.723121) {
+          lat = DEFAULT_CONFIG.targetLat;
+          lng = DEFAULT_CONFIG.targetLng;
+        }
+
         return {
           scriptUrl: saved.scriptUrl || DEFAULT_CONFIG.scriptUrl,
-          targetLat: saved.targetLat !== undefined ? Number(saved.targetLat) : DEFAULT_CONFIG.targetLat,
-          targetLng: saved.targetLng !== undefined ? Number(saved.targetLng) : DEFAULT_CONFIG.targetLng,
+          targetLat: lat,
+          targetLng: lng,
           maxRadius: saved.maxRadius !== undefined ? Number(saved.maxRadius) : DEFAULT_CONFIG.maxRadius
         };
       } catch (e) {

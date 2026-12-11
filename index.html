@@ -347,7 +347,7 @@
 
         <!-- Tombol Sinkron Sheets & Ekspor Excel 4 Tab -->
         <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" id="syncSheetsBtn" onclick="syncFromGoogleSheets()"
+          <button type="button" id="syncSheetsBtn" onclick="syncFromGoogleSheets(true)"
             class="py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-95 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -496,6 +496,34 @@
 
   </main>
 
+  <!-- Modal Preview Foto Bukti (Mencegah keluar aplikasi saat tekan tombol Kembali di HP) -->
+  <div id="photoViewerModal" onclick="closePhotoModal(true)"
+    class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex flex-col items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="w-full max-w-md bg-navy-900 border border-slate-700 rounded-2xl overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800">
+        <div class="min-w-0 pr-2">
+          <h3 id="photoModalTitle" class="text-xs font-bold text-white truncate">Foto Bukti Kehadiran</h3>
+          <p id="photoModalSub" class="text-[11px] text-slate-400 truncate">-</p>
+        </div>
+        <button type="button" onclick="closePhotoModal(true)"
+          class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-crimson-600 text-xs font-bold text-white shrink-0 transition">
+          Tutup
+        </button>
+      </div>
+      <div class="p-3 bg-black/60 flex items-center justify-center min-h-[240px] max-h-[70vh] overflow-auto">
+        <img id="photoModalImg" src="" alt="Bukti Presensi"
+          class="max-w-full max-h-[65vh] rounded-xl object-contain mx-auto" />
+        <iframe id="photoModalIframe" src="" class="hidden w-full h-[60vh] rounded-xl border-0 bg-white"></iframe>
+      </div>
+      <div class="px-4 py-2.5 bg-navy-900 border-t border-slate-800 flex items-center justify-between gap-2 text-[11px] text-slate-400">
+        <span>Tekan <strong>Kembali</strong> di HP untuk menutup foto</span>
+        <button type="button" onclick="closePhotoModal(true)" class="text-amber-400 font-bold hover:underline">
+          Kembali ke Riwayat
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Bottom Sticky Navigation Bar -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-navy-900/95 backdrop-blur-md border-t border-slate-800/80 px-3 py-2">
     <div class="max-w-lg mx-auto grid grid-cols-3 gap-2">
@@ -533,8 +561,9 @@
     // =========================================================================
     // 1. KONFIGURASI DEFAULT, DATA INSTRUMEN & STATE APLIKASI
     // =========================================================================
+    const DEFAULT_SCRIPT_URL = '';
     const DEFAULT_CONFIG = {
-      scriptUrl: '',
+      scriptUrl: DEFAULT_SCRIPT_URL,
       targetLat: -8.159856,
       targetLng: 113.720610,
       maxRadius: 150
@@ -570,60 +599,28 @@
     let activeSectionFilter = 'Semua';
     let clearCacheStep = 0;
     let deferredInstallPrompt = null;
+    let isPhotoModalOpen = false;
 
     document.addEventListener('DOMContentLoaded', () => {
       initThemeMode();
-      startLiveClock();
+      startWibClock();
       onSectionChange();
       loadSettingsInputs();
-      renderRiwayat();
       refreshGPS(false);
+      updateSubmitRestrictionState();
+      populateDateFilterOptions();
+      renderRiwayat();
+      updateNavRiwayatBadge();
       registerServiceWorker();
 
       if (appConfig.scriptUrl) {
-        syncFromGoogleSheets(true);
+        syncFromGoogleSheets(false);
       }
     });
 
     // =========================================================================
-    // 2. JAM WIB REAL-TIME, TEMA DARK/LIGHT & NAVIGASI TAB
+    // 2. TEMA DARK/LIGHT MODE, JAM WIB & NAVIGASI TAB
     // =========================================================================
-    function getTodayDateWIB() {
-      try {
-        return new Intl.DateTimeFormat('sv-SE', {
-          timeZone: 'Asia/Jakarta',
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit'
-        }).format(new Date());
-      } catch (e) {
-        return new Date().toISOString().slice(0, 10);
-      }
-    }
-
-    function getCurrentTimeWIB() {
-      try {
-        return new Intl.DateTimeFormat('en-GB', {
-          timeZone: 'Asia/Jakarta',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-          hour12: false
-        }).format(new Date());
-      } catch (e) {
-        return new Date().toTimeString().slice(0, 8);
-      }
-    }
-
-    function startLiveClock() {
-      const updateClock = () => {
-        const el = document.getElementById('liveClock');
-        if (el) el.textContent = `${getCurrentTimeWIB()} WIB`;
-      };
-      updateClock();
-      setInterval(updateClock, 1000);
-    }
-
     function initThemeMode() {
       const savedTheme = localStorage.getItem('barabas_theme') || 'dark';
       const htmlEl = document.documentElement;
@@ -635,7 +632,7 @@
         htmlEl.classList.remove('dark');
         if (sunIcon) sunIcon.classList.add('hidden');
         if (moonIcon) moonIcon.classList.remove('hidden');
-        if (metaTheme) metaTheme.setAttribute('content', '#F8FAFC');
+        if (metaTheme) metaTheme.setAttribute('content', '#F1F5F9');
       } else {
         htmlEl.classList.add('dark');
         if (sunIcon) sunIcon.classList.remove('hidden');
@@ -650,7 +647,31 @@
       initThemeMode();
     }
 
-    function switchTab(tabName) {
+    function updateWibClock() {
+      const clockEl = document.getElementById('liveClock');
+      if (!clockEl) return;
+      try {
+        const now = new Date();
+        const timeStr = new Intl.DateTimeFormat('id-ID', {
+          timeZone: 'Asia/Jakarta',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).format(now).replace(/\./g, ':');
+        clockEl.textContent = `${timeStr} WIB`;
+      } catch (e) {
+        const d = new Date();
+        clockEl.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')} WIB`;
+      }
+    }
+
+    function startWibClock() {
+      updateWibClock();
+      setInterval(updateWibClock, 1000);
+    }
+
+    function switchTab(tabName, fromPopState = false) {
       const tabs = ['presensi', 'riwayat', 'pengaturan'];
       tabs.forEach((t) => {
         const sectionEl = document.getElementById(`tab-${t}`);
@@ -672,28 +693,44 @@
         }
       });
 
+      if (!fromPopState && tabName !== 'presensi') {
+        try {
+          history.pushState({ tab: tabName }, '');
+        } catch (e) {}
+      }
+
       if (tabName === 'riwayat') {
         renderRiwayat();
       }
     }
 
+    // Tangani tombol Kembali (Back) bawaan HP Android agar menutup modal foto / kembali ke tab Presensi
+    window.addEventListener('popstate', (event) => {
+      if (isPhotoModalOpen) {
+        closePhotoModal(false);
+        return;
+      }
+      const targetTab = event.state && event.state.tab ? event.state.tab : 'presensi';
+      switchTab(targetTab, true);
+    });
+
     function onSectionChange() {
-      const sectionEl = document.getElementById('inputSection');
-      const instrumenEl = document.getElementById('inputInstrumen');
-      const badgeEl = document.getElementById('headerTargetSection');
-      if (!sectionEl || !instrumenEl) return;
+      const sectionSelect = document.getElementById('inputSection');
+      const instrumenSelect = document.getElementById('inputInstrumen');
+      const headerBadge = document.getElementById('headerTargetSection');
+      if (!sectionSelect || !instrumenSelect) return;
 
-      const selectedSection = sectionEl.value;
-      if (badgeEl) badgeEl.textContent = selectedSection;
+      const selectedSec = sectionSelect.value || 'Brass';
+      if (headerBadge) headerBadge.textContent = selectedSec;
 
-      const list = INSTRUMEN_BY_SECTION[selectedSection] || [];
-      instrumenEl.innerHTML = list
+      const list = INSTRUMEN_BY_SECTION[selectedSec] || [];
+      instrumenSelect.innerHTML = list
         .map((item) => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`)
         .join('');
     }
 
     // =========================================================================
-    // 3. GPS LOKASI LATIHAN & VALIDASI RADIUS GOR
+    // 3. SENSOR GPS, JARAK HAVERSINE & KUNCI RADIUS LATIHAN
     // =========================================================================
     function calculateHaversineMeters(lat1, lon1, lat2, lon2) {
       const R = 6371000;
@@ -708,171 +745,237 @@
       return Math.round(R * c);
     }
 
-    function refreshGPS(showNotification = false) {
-      const dotEl = document.getElementById('gpsStatusDot');
-      const statusEl = document.getElementById('gpsStatusText');
-      const coordEl = document.getElementById('gpsCoordText');
-      const targetEl = document.getElementById('gpsTargetText');
-      const badgeEl = document.getElementById('gpsDistanceBadge');
-      const maxRad = Number(appConfig.maxRadius) || 150;
+    function refreshGPS(showFeedback = false) {
+      const statusDot = document.getElementById('gpsStatusDot');
+      const statusText = document.getElementById('gpsStatusText');
+      const coordText = document.getElementById('gpsCoordText');
+      const targetText = document.getElementById('gpsTargetText');
+      const distBadge = document.getElementById('gpsDistanceBadge');
 
-      if (targetEl) {
-        targetEl.textContent = `Target: ${appConfig.targetLat.toFixed(6)}, ${appConfig.targetLng.toFixed(6)} (Maks ${maxRad} m)`;
+      const maxRad = Number(appConfig.maxRadius) || DEFAULT_CONFIG.maxRadius;
+      if (targetText) {
+        targetText.textContent = `Target: ${appConfig.targetLat.toFixed(6)}, ${appConfig.targetLng.toFixed(6)} (Maks ${maxRad} m)`;
       }
 
       if (!navigator.geolocation) {
-        if (statusEl) statusEl.textContent = 'Perangkat tidak mendukung GPS';
+        if (statusText) statusText.textContent = 'Perangkat tidak mendukung sensor GPS';
+        if (coordText) coordText.textContent = 'Gunakan browser Android / Chrome terbaru';
         updateSubmitRestrictionState();
         return;
       }
 
-      if (statusEl) statusEl.textContent = 'Mendeteksi koordinat...';
-      if (dotEl) dotEl.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+      if (statusText) statusText.textContent = 'Mengunci koordinat GPS...';
+      if (statusDot) {
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+      }
 
       const onSuccess = (pos) => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
         const dist = calculateHaversineMeters(lat, lng, appConfig.targetLat, appConfig.targetLng);
-        const inside = dist <= maxRad;
+        const withinRadius = dist <= maxRad;
 
         currentGPS = { lat, lng, distance: dist };
 
-        if (coordEl) coordEl.textContent = `Anda: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-        if (badgeEl) {
-          badgeEl.textContent = `${dist} m`;
-          badgeEl.className = inside
-            ? 'inline-flex items-center justify-center whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/40'
-            : 'inline-flex items-center justify-center whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-crimson-600/20 text-crimson-500 border border-crimson-600/40';
+        if (coordText) coordText.textContent = `Anda: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+        if (distBadge) {
+          distBadge.textContent = `${dist} m`;
+          if (withinRadius) {
+            distBadge.className = 'inline-flex items-center justify-center whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-emerald-950/60 text-emerald-400 border border-emerald-700/60';
+          } else {
+            distBadge.className = 'inline-flex items-center justify-center whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-crimson-600/20 text-crimson-500 border border-crimson-600/50';
+          }
         }
-        if (statusEl) {
-          statusEl.textContent = inside
-            ? 'Berada di Area Latihan'
-            : `Di Luar Radius Latihan (Maks ${maxRad} m)`;
-        }
-        if (dotEl) {
-          dotEl.className = inside
-            ? 'w-2.5 h-2.5 rounded-full bg-emerald-400'
-            : 'w-2.5 h-2.5 rounded-full bg-crimson-500';
+
+        if (withinRadius) {
+          if (statusText) statusText.textContent = 'Berada di Area Latihan';
+          if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        } else {
+          if (statusText) statusText.textContent = `Di Luar Radius Latihan (Maks ${maxRad} m)`;
+          if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-crimson-600';
         }
 
         updateSubmitRestrictionState();
-        if (showNotification) {
-          showToast(`GPS diperbarui (${dist} m dari titik GOR)`, 'success');
+        if (showFeedback) {
+          showToast(`GPS diperbarui (${dist} m dari titik latihan).`, withinRadius ? 'success' : 'info');
         }
       };
 
-      const onError = (err) => {
-        if (err.code === 3 || err.code === 2) {
-          navigator.geolocation.getCurrentPosition(
-            onSuccess,
-            (fallbackErr) => {
-              currentGPS = { lat: null, lng: null, distance: null };
-              if (statusEl) statusEl.textContent = 'Izin lokasi belum aktif / sinyal lemah';
-              if (coordEl) coordEl.textContent = fallbackErr.message || 'Gagal membaca lokasi';
-              if (dotEl) dotEl.className = 'w-2.5 h-2.5 rounded-full bg-crimson-500';
-              if (badgeEl) badgeEl.textContent = '-- m';
-              updateSubmitRestrictionState();
-              if (showNotification) showToast(`Gagal GPS: ${fallbackErr.message}`, 'error');
-            },
-            { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
-          );
-          return;
-        }
-
+      const onFinalError = (err) => {
         currentGPS = { lat: null, lng: null, distance: null };
-        if (statusEl) statusEl.textContent = 'Izin lokasi ditolak / belum aktif';
-        if (coordEl) coordEl.textContent = err.message || 'Aktifkan GPS di pengaturan HP';
-        if (dotEl) dotEl.className = 'w-2.5 h-2.5 rounded-full bg-crimson-500';
-        if (badgeEl) badgeEl.textContent = '-- m';
+        if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-crimson-600';
+        if (distBadge) {
+          distBadge.textContent = '-- m';
+          distBadge.className = 'inline-flex items-center justify-center whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-800 text-amber-400 border border-slate-700';
+        }
+
+        const msg = String(err && err.message ? err.message : '');
+        if (msg.toLowerCase().includes('permissions policy')) {
+          if (statusText) statusText.textContent = 'GPS diblokir di mode Preview iframe';
+          if (coordText) coordText.textContent = 'Buka lewat GitHub Pages atau APK Android';
+        } else if (err && err.code === 1) {
+          if (statusText) statusText.textContent = 'Izin lokasi ditolak';
+          if (coordText) coordText.textContent = 'Aktifkan izin Lokasi di pengaturan HP/Browser';
+        } else {
+          if (statusText) statusText.textContent = 'Sinyal GPS belum terkunci';
+          if (coordText) coordText.textContent = msg || 'Ketuk Perbarui GPS di area terbuka';
+        }
+
         updateSubmitRestrictionState();
-        if (showNotification) showToast(`Gagal GPS: ${err.message}`, 'error');
+        if (showFeedback) {
+          showToast('Gagal mengunci GPS. Pastikan izin lokasi HP aktif.', 'error');
+        }
       };
 
-      navigator.geolocation.getCurrentPosition(onSuccess, onError, {
-        enableHighAccuracy: true,
-        timeout: 8000,
-        maximumAge: 0
-      });
+      navigator.geolocation.getCurrentPosition(
+        onSuccess,
+        (err) => {
+          if (err.code === 3 || err.code === 2) {
+            navigator.geolocation.getCurrentPosition(
+              onSuccess,
+              onFinalError,
+              { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+            );
+          } else {
+            onFinalError(err);
+          }
+        },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+      );
     }
 
     function updateSubmitRestrictionState() {
-      const statusRadio = document.querySelector('input[name="statusKehadiran"]:checked');
-      const status = statusRadio ? statusRadio.value : 'Hadir';
-      const warnBox = document.getElementById('radiusWarningBox');
-      const warnText = document.getElementById('radiusWarningText');
+      const checkedRadio = document.querySelector('input[name="statusKehadiran"]:checked');
+      const status = checkedRadio ? checkedRadio.value : 'Hadir';
+      const warningBox = document.getElementById('radiusWarningBox');
+      const warningText = document.getElementById('radiusWarningText');
       const submitBtn = document.getElementById('submitAttendanceBtn');
-      const maxRad = Number(appConfig.maxRadius) || 150;
+      const maxRad = Number(appConfig.maxRadius) || DEFAULT_CONFIG.maxRadius;
 
-      if (!warnBox || !warnText || !submitBtn) return;
+      const requiresLocation = status === 'Hadir' || status === 'Terlambat';
+      let blockedReason = '';
 
-      if (status === 'Izin' || status === 'Sakit') {
-        warnBox.classList.add('hidden');
-        submitBtn.classList.remove('opacity-70');
-        return;
+      if (requiresLocation) {
+        if (currentGPS.distance === null || currentGPS.lat === null) {
+          blockedReason = `Lokasi GPS belum terkunci. Ketuk "Perbarui GPS" untuk presensi ${status}.`;
+        } else if (currentGPS.distance > maxRad) {
+          blockedReason = `Anda berada ${currentGPS.distance} m dari lokasi latihan (batas maks ${maxRad} m). Presensi ${status} hanya dapat dilakukan di area GOR.`;
+        }
       }
 
-      if (currentGPS.distance === null) {
-        warnBox.classList.remove('hidden');
-        warnText.textContent = 'GPS belum terdeteksi. Aktifkan lokasi HP dan tekan "Perbarui GPS" untuk absen Hadir/Terlambat.';
-        submitBtn.classList.add('opacity-70');
-      } else if (currentGPS.distance > maxRad) {
-        warnBox.classList.remove('hidden');
-        warnText.textContent = `Jarak Anda ${currentGPS.distance} m dari GOR (batas maksimal ${maxRad} m). Absen Hadir/Terlambat dikunci.`;
-        submitBtn.classList.add('opacity-70');
+      if (blockedReason) {
+        if (warningBox) warningBox.classList.remove('hidden');
+        if (warningText) warningText.textContent = blockedReason;
+        if (submitBtn && !isSubmittingForm) {
+          submitBtn.classList.add('opacity-60');
+        }
       } else {
-        warnBox.classList.add('hidden');
-        submitBtn.classList.remove('opacity-70');
+        if (warningBox) warningBox.classList.add('hidden');
+        if (submitBtn && !isSubmittingForm) {
+          submitBtn.classList.remove('opacity-60');
+        }
       }
+      return blockedReason;
     }
 
     // =========================================================================
-    // 4. PEMILIH KAMERA / FILE & KOMPRESI FOTO BUKTI KEHADIRAN
+    // 4. PEMILIH FOTO (KAMERA / FILE) & KOMPRESI GAMBAR
     // =========================================================================
     function openPhotoPicker() {
       const inputEl = document.getElementById('inputPhoto');
-      if (inputEl) {
-        inputEl.click();
+      if (!inputEl) return;
+      inputEl.value = '';
+      inputEl.click();
+    }
+
+    async function handlePhotoSelected(event) {
+      const file = event.target && event.target.files ? event.target.files[0] : null;
+      if (!file) return;
+
+      try {
+        showToast('Memproses foto bukti...', 'info');
+        const compressed = await compressImageToDataUrl(file, 900, 0.72);
+        compressedPhotoData = compressed;
+
+        const wrapper = document.getElementById('photoPreviewWrapper');
+        const img = document.getElementById('photoPreviewImg');
+        if (img) img.src = compressed;
+        if (wrapper) wrapper.classList.remove('hidden');
+        showToast('Foto bukti siap dikirim!', 'success');
+      } catch (err) {
+        console.error('Gagal memproses foto:', err);
+        showToast('Gagal memproses foto. Coba pilih ulang.', 'error');
       }
     }
 
-    function handlePhotoSelected(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const maxW = 800;
-          const scale = img.width > maxW ? maxW / img.width : 1;
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-          compressedPhotoData = canvas.toDataURL('image/jpeg', 0.72);
-          document.getElementById('photoPreviewImg').src = compressedPhotoData;
-          document.getElementById('photoPreviewWrapper').classList.remove('hidden');
-          showToast('Foto bukti berhasil dimuat!', 'success');
+    function compressImageToDataUrl(file, maxWidth = 900, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
         };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
     }
 
     function clearSelectedPhoto() {
       compressedPhotoData = '';
       const inputEl = document.getElementById('inputPhoto');
-      const wrapEl = document.getElementById('photoPreviewWrapper');
+      const wrapper = document.getElementById('photoPreviewWrapper');
+      const img = document.getElementById('photoPreviewImg');
       if (inputEl) inputEl.value = '';
-      if (wrapEl) wrapEl.classList.add('hidden');
+      if (img) img.src = '';
+      if (wrapper) wrapper.classList.add('hidden');
     }
 
     // =========================================================================
-    // 5. SUBMIT PRESENSI (ANTI DOUBLE-SUBMIT & VALIDASI RADIUS)
+    // 5. PENGIRIMAN FORM PRESENSI (ANTI DOUBLE-SUBMIT)
     // =========================================================================
+    function getWibDateTimeParts() {
+      const now = new Date();
+      try {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Jakarta',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).formatToParts(now);
+
+        const map = {};
+        parts.forEach((p) => { map[p.type] = p.value; });
+        return {
+          tanggal: `${map.year}-${map.month}-${map.day}`,
+          waktuSubmit: `${map.hour}:${map.minute}:${map.second}`
+        };
+      } catch (e) {
+        return {
+          tanggal: now.toISOString().slice(0, 10),
+          waktuSubmit: now.toTimeString().slice(0, 8)
+        };
+      }
+    }
+
     async function handleFormSubmit(event) {
       event.preventDefault();
 
@@ -881,40 +984,29 @@
         return;
       }
 
-      const nim = document.getElementById('inputNim').value.trim().toUpperCase();
-      const nama = document.getElementById('inputNama').value.trim();
-      const section = document.getElementById('inputSection').value;
-      const instrumen = document.getElementById('inputInstrumen').value;
-      const statusRadio = document.querySelector('input[name="statusKehadiran"]:checked');
-      const status = statusRadio ? statusRadio.value : 'Hadir';
-      const keterangan = document.getElementById('inputKeterangan').value.trim();
+      const nim = (document.getElementById('inputNim').value || '').trim().toUpperCase();
+      const nama = (document.getElementById('inputNama').value || '').trim();
+      const section = document.getElementById('inputSection').value || 'Brass';
+      const instrumen = document.getElementById('inputInstrumen').value || '-';
+      const checkedRadio = document.querySelector('input[name="statusKehadiran"]:checked');
+      const status = checkedRadio ? checkedRadio.value : 'Hadir';
+      const keterangan = (document.getElementById('inputKeterangan').value || '').trim() || '-';
 
       if (!nim || !nama) {
         showToast('NIM dan Nama Lengkap wajib diisi!', 'error');
         return;
       }
 
-      // Validasi jarak GPS khusus untuk status Hadir & Terlambat
-      const maxRad = Number(appConfig.maxRadius) || 150;
-      if (status === 'Hadir' || status === 'Terlambat') {
-        if (currentGPS.lat === null || currentGPS.distance === null) {
-          showToast('GPS belum terdeteksi! Aktifkan lokasi HP & tekan Perbarui GPS.', 'error');
-          refreshGPS(true);
-          return;
-        }
-        if (currentGPS.distance > maxRad) {
-          showToast(`Gagal absen: jarak Anda ${currentGPS.distance} m (maksimal ${maxRad} m dari GOR).`, 'error');
-          return;
-        }
+      const restrictionMsg = updateSubmitRestrictionState();
+      if (restrictionMsg) {
+        showToast(restrictionMsg, 'error');
+        return;
       }
 
-      const tanggal = getTodayDateWIB();
-      const waktuSubmit = getCurrentTimeWIB();
-      const currentSubKey = `${tanggal}_${nim}_${section}`;
-
-      // Cegah pengiriman ulang data identik dalam 30 detik terakhir
-      if (currentSubKey === lastSubKey && (Date.now() - lastSubTime) < 30000) {
-        showToast('Presensi baru saja dikirim! Mengecek riwayat...', 'info');
+      const { tanggal, waktuSubmit } = getWibDateTimeParts();
+      const currentSubKey = `${tanggal}_${nim}`;
+      if (lastSubKey === currentSubKey && Date.now() - lastSubTime < 30000) {
+        showToast(`Presensi untuk NIM ${nim} baru saja dikirim.`, 'info');
         return;
       }
 
@@ -928,9 +1020,10 @@
       }
 
       try {
-        const koordinatStr = currentGPS.lat !== null
-          ? `${currentGPS.lat.toFixed(6)}, ${currentGPS.lng.toFixed(6)}`
-          : '-';
+        const koordinatStr =
+          currentGPS.lat !== null && currentGPS.lng !== null
+            ? `${currentGPS.lat}, ${currentGPS.lng}`
+            : '-';
         const jarakVal = currentGPS.distance !== null ? currentGPS.distance : '-';
 
         const payload = {
@@ -968,7 +1061,7 @@
         lastSubKey = currentSubKey;
         lastSubTime = Date.now();
 
-        attendanceLogs.unshift({
+        saveAttendanceLog({
           id: Date.now(),
           tanggal: payload.tanggal,
           waktuSubmit: payload.waktuSubmit,
@@ -981,24 +1074,25 @@
           jarak: payload.jarak,
           keterangan: payload.keterangan,
           photoPreview: compressedPhotoData || '',
+          linkFoto: '-',
           synced: syncedToCloud
         });
-        persistAttendanceLogs();
 
-        // Reset input form
         document.getElementById('inputNim').value = '';
         document.getElementById('inputNama').value = '';
         document.getElementById('inputKeterangan').value = '';
         clearSelectedPhoto();
 
-        renderRiwayat();
-        switchTab('riwayat');
         showToast(
           syncedToCloud
-            ? `Presensi masuk ke tab ${section}!`
-            : 'Tersimpan di perangkat (atur URL Apps Script untuk sinkron Sheets).',
+            ? `Presensi ${nama} berhasil masuk ke tab ${section}!`
+            : `Presensi ${nama} tersimpan di perangkat (URL Apps Script belum diatur).`,
           'success'
         );
+
+        if (syncedToCloud && appConfig.scriptUrl) {
+          setTimeout(() => syncFromGoogleSheets(false), 2500);
+        }
       } finally {
         isSubmittingForm = false;
         if (submitBtn) {
@@ -1010,106 +1104,282 @@
       }
     }
 
+    function saveAttendanceLog(entry) {
+      attendanceLogs.unshift(entry);
+      persistAttendanceLogs();
+      populateDateFilterOptions();
+      renderRiwayat();
+      updateNavRiwayatBadge();
+    }
+
+    function updateNavRiwayatBadge() {
+      const badge = document.getElementById('navRiwayatBadge');
+      if (badge) badge.textContent = String(attendanceLogs.length);
+    }
+
     // =========================================================================
     // 6. SINKRONISASI GOOGLE SHEETS (4 TAB) & EKSPOR EXCEL (.XLSX)
     // =========================================================================
-    function fetchJsonpFromAppsScript(url) {
+    function fetchJsonp(url, timeoutMs = 12000) {
       return new Promise((resolve, reject) => {
         const callbackName = `barabasCb_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
         const script = document.createElement('script');
-        const separator = url.includes('?') ? '&' : '?';
+        let settled = false;
 
         const cleanup = () => {
-          delete window[callbackName];
           if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
         };
 
         const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
           cleanup();
           reject(new Error('Timeout mengambil data dari Google Sheets'));
-        }, 15000);
+        }, timeoutMs);
 
-        window[callbackName] = (response) => {
+        window[callbackName] = (data) => {
+          if (settled) return;
+          settled = true;
           clearTimeout(timer);
           cleanup();
-          resolve(response);
+          resolve(data);
         };
 
+        const separator = url.includes('?') ? '&' : '?';
+        script.src = `${url}${separator}callback=${callbackName}&t=${Date.now()}`;
         script.onerror = () => {
+          if (settled) return;
+          settled = true;
           clearTimeout(timer);
           cleanup();
-          reject(new Error('Gagal memuat skrip dari Apps Script'));
+          reject(new Error('Gagal memuat skrip Google Apps Script'));
         };
 
-        script.src = `${url}${separator}callback=${callbackName}&_t=${Date.now()}`;
         document.body.appendChild(script);
       });
     }
 
-    async function syncFromGoogleSheets(silent = false) {
+    async function syncFromGoogleSheets(showFeedback = true) {
       if (!appConfig.scriptUrl) {
-        if (!silent) showToast('Masukkan URL Apps Script di tab Pengaturan terlebih dahulu.', 'error');
-        return;
+        if (showFeedback) {
+          showToast('Masukkan URL Web App Apps Script di tab Pengaturan terlebih dahulu.', 'error');
+        }
+        return false;
       }
 
-      const syncBtn = document.getElementById('syncSheetsBtn');
-      if (syncBtn) syncBtn.classList.add('opacity-60');
+      const btn = document.getElementById('syncSheetsBtn');
+      if (btn) btn.classList.add('opacity-60');
 
       try {
         let data = null;
         try {
-          data = await fetchJsonpFromAppsScript(appConfig.scriptUrl);
+          data = await fetchJsonp(appConfig.scriptUrl, 12000);
         } catch (jsonpErr) {
-          const res = await fetch(`${appConfig.scriptUrl}?_t=${Date.now()}`);
+          const res = await fetch(`${appConfig.scriptUrl}?t=${Date.now()}`);
           data = await res.json();
         }
 
-        if (data && data.status === 'success' && Array.isArray(data.records)) {
-          const localPhotoMap = {};
-          attendanceLogs.forEach((item) => {
-            if (item.photoPreview) {
-              localPhotoMap[`${item.tanggal}_${item.nim}_${item.section}`] = item.photoPreview;
-            }
-          });
+        if (!data || data.status !== 'success' || !Array.isArray(data.records)) {
+          throw new Error(data && data.message ? data.message : 'Format respon Sheets tidak valid');
+        }
 
-          const syncedRecords = data.records.map((rec, idx) => {
-            const key = `${rec.tanggal}_${rec.nim}_${rec.section}`;
-            return {
-              id: Date.now() + idx,
-              tanggal: String(rec.tanggal || '-'),
-              waktuSubmit: String(rec.waktuSubmit || '-'),
-              nim: String(rec.nim || '-'),
-              nama: String(rec.nama || '-'),
-              section: String(rec.section || 'Brass'),
-              instrumen: String(rec.instrumen || '-'),
-              status: String(rec.status || 'Hadir'),
-              koordinat: String(rec.koordinat || '-'),
-              jarak: rec.jarak !== undefined && rec.jarak !== null ? rec.jarak : '-',
-              linkFoto: String(rec.linkFoto || '-'),
-              keterangan: rec.keterangan && rec.keterangan !== '-' ? String(rec.keterangan) : '',
-              photoPreview: localPhotoMap[key] || '',
-              synced: true
-            };
-          });
-
-          attendanceLogs = syncedRecords.reverse();
-          persistAttendanceLogs();
-          renderRiwayat();
-
-          if (!silent) {
-            showToast(`Berhasil sinkron ${attendanceLogs.length} data dari Google Sheets!`, 'success');
+        // Petakan pratinjau foto lokal yang ada agar tidak hilang saat diperbarui dari Sheets
+        const localPhotoMap = {};
+        attendanceLogs.forEach((item) => {
+          if (item.photoPreview) {
+            const key = `${item.tanggal}_${item.nim}_${item.section}`;
+            localPhotoMap[key] = item.photoPreview;
           }
-        } else if (!silent) {
-          showToast('Respons Google Sheets tidak valid.', 'error');
+        });
+
+        const cloudRecords = data.records.map((rec, idx) => {
+          const key = `${rec.tanggal}_${rec.nim}_${rec.section}`;
+          return {
+            id: `sheet_${idx}_${rec.tanggal}_${rec.nim}`,
+            tanggal: String(rec.tanggal || '-'),
+            waktuSubmit: String(rec.waktuSubmit || '-'),
+            nim: String(rec.nim || '-'),
+            nama: String(rec.nama || '-'),
+            section: String(rec.section || 'Brass'),
+            instrumen: String(rec.instrumen || '-'),
+            status: String(rec.status || 'Hadir'),
+            koordinat: String(rec.koordinat || '-'),
+            jarak: rec.jarak !== undefined && rec.jarak !== null ? rec.jarak : '-',
+            linkFoto: String(rec.linkFoto || '-'),
+            photoPreview: localPhotoMap[key] || '',
+            keterangan: String(rec.keterangan || '-'),
+            synced: true
+          };
+        });
+
+        // Pertahankan entri lokal yang belum tersinkron ke Sheets
+        const unsyncedLocal = attendanceLogs.filter((item) => !item.synced);
+        attendanceLogs = [...unsyncedLocal, ...cloudRecords.reverse()];
+
+        persistAttendanceLogs();
+        populateDateFilterOptions();
+        renderRiwayat();
+        updateNavRiwayatBadge();
+
+        if (showFeedback) {
+          showToast(`Berhasil sinkron ${cloudRecords.length} data dari 4 tab Google Sheets!`, 'success');
         }
+        return true;
       } catch (err) {
-        console.error('Sync error:', err);
-        if (!silent) {
-          showToast('Gagal sinkron Google Sheets. Periksa koneksi & URL Apps Script.', 'error');
+        console.error('Gagal sinkron Google Sheets:', err);
+        if (showFeedback) {
+          showToast(`Gagal sinkron Sheets: ${err.message}`, 'error');
         }
+        return false;
       } finally {
-        if (syncBtn) syncBtn.classList.remove('opacity-60');
+        if (btn) btn.classList.remove('opacity-60');
       }
+    }
+
+    function populateDateFilterOptions() {
+      const selectEl = document.getElementById('filterDateSelect');
+      if (!selectEl) return;
+
+      const currentVal = selectEl.value || 'ALL';
+      const uniqueDates = Array.from(
+        new Set(attendanceLogs.map((item) => item.tanggal).filter((d) => d && d !== '-'))
+      ).sort((a, b) => b.localeCompare(a));
+
+      selectEl.innerHTML =
+        `<option value="ALL">Semua Tanggal (${attendanceLogs.length})</option>` +
+        uniqueDates.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+
+      if (uniqueDates.includes(currentVal)) {
+        selectEl.value = currentVal;
+      } else {
+        selectEl.value = 'ALL';
+      }
+    }
+
+    function setSectionFilter(sec) {
+      activeSectionFilter = sec;
+      document.querySelectorAll('.sec-pill').forEach((btn) => {
+        if (btn.getAttribute('data-sec') === sec) {
+          btn.className = 'sec-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-crimson-600 text-white shrink-0 transition';
+        } else {
+          btn.className = 'sec-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 shrink-0 transition';
+        }
+      });
+      renderRiwayat();
+    }
+
+    function resetHistoryFilters() {
+      const selectEl = document.getElementById('filterDateSelect');
+      if (selectEl) selectEl.value = 'ALL';
+      setSectionFilter('Semua');
+    }
+
+    function renderRiwayat() {
+      const listContainer = document.getElementById('riwayatList');
+      const selectEl = document.getElementById('filterDateSelect');
+      if (!listContainer) return;
+
+      const selectedDate = selectEl ? selectEl.value : 'ALL';
+      const filtered = attendanceLogs.filter((item) => {
+        const matchDate = selectedDate === 'ALL' || item.tanggal === selectedDate;
+        const matchSec = activeSectionFilter === 'Semua' || item.section === activeSectionFilter;
+        return matchDate && matchSec;
+      });
+
+      // Update statistik ringkasan
+      const total = filtered.length;
+      const hadir = filtered.filter((i) => i.status === 'Hadir').length;
+      const terlambat = filtered.filter((i) => i.status === 'Terlambat').length;
+      const izinSakit = filtered.filter((i) => i.status === 'Izin' || i.status === 'Sakit').length;
+
+      const elTotal = document.getElementById('statTotal');
+      const elHadir = document.getElementById('statHadir');
+      const elTerlambat = document.getElementById('statTerlambat');
+      const elIzinSakit = document.getElementById('statIzinSakit');
+      if (elTotal) elTotal.textContent = String(total);
+      if (elHadir) elHadir.textContent = String(hadir);
+      if (elTerlambat) elTerlambat.textContent = String(terlambat);
+      if (elIzinSakit) elIzinSakit.textContent = String(izinSakit);
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `
+          <div class="rounded-2xl bg-navy-900 border border-slate-800 p-6 text-center space-y-1.5">
+            <p class="text-sm font-bold text-slate-200">Belum ada data presensi</p>
+            <p class="text-xs text-slate-400">Ketuk "Sinkron Sheets" untuk menarik data dari Google Sheets.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const statusBadgeColors = {
+        'Hadir': 'bg-emerald-950/60 text-emerald-400 border-emerald-700/50',
+        'Terlambat': 'bg-amber-950/60 text-amber-400 border-amber-700/50',
+        'Izin': 'bg-sky-950/60 text-sky-400 border-sky-700/50',
+        'Sakit': 'bg-indigo-950/60 text-indigo-400 border-indigo-700/50'
+      };
+
+      listContainer.innerHTML = filtered.map((item) => {
+        const badgeStyle = statusBadgeColors[item.status] || statusBadgeColors['Hadir'];
+        const hasDriveLink = item.linkFoto && item.linkFoto.startsWith('http');
+        const photoSource = item.photoPreview || (hasDriveLink ? item.linkFoto : '');
+        const photoTitle = `${item.nama} (${item.nim})`;
+        const photoSub = `${item.section} • ${item.tanggal} ${item.waktuSubmit}`;
+
+        let thumbHtml = `
+          <div class="w-14 h-14 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-[10px] text-slate-400 font-semibold shrink-0 text-center px-1">
+            No Foto
+          </div>
+        `;
+        if (item.photoPreview) {
+          thumbHtml = `
+            <button type="button" onclick="openPhotoModalFromEl(this)"
+              data-photo-url="${escapeHtml(photoSource)}"
+              data-photo-title="${escapeHtml(photoTitle)}"
+              data-photo-sub="${escapeHtml(photoSub)}"
+              class="w-14 h-14 rounded-xl overflow-hidden border border-slate-700 shrink-0 active:scale-95 transition">
+              <img src="${item.photoPreview}" alt="Foto" class="w-full h-full object-cover" />
+            </button>
+          `;
+        } else if (hasDriveLink) {
+          thumbHtml = `
+            <button type="button" onclick="openPhotoModalFromEl(this)"
+              data-photo-url="${escapeHtml(photoSource)}"
+              data-photo-title="${escapeHtml(photoTitle)}"
+              data-photo-sub="${escapeHtml(photoSub)}"
+              class="w-14 h-14 rounded-xl bg-sky-950/50 border border-sky-700/50 flex flex-col items-center justify-center text-[10px] text-sky-400 font-bold shrink-0 text-center px-1 hover:underline active:scale-95 transition">
+              <span>Lihat</span>
+              <span>Foto</span>
+            </button>
+          `;
+        }
+
+        const ketHtml = item.keterangan && item.keterangan !== '-'
+          ? `<p class="text-[11px] text-slate-300 mt-1.5 bg-slate-800/60 rounded-lg px-2.5 py-1 border border-slate-700/70">Ket: ${escapeHtml(item.keterangan)}</p>`
+          : '';
+
+        return `
+          <div class="rounded-2xl bg-navy-900 border border-slate-800 p-3.5 shadow-sm">
+            <div class="flex items-start gap-3">
+              ${thumbHtml}
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-sm font-bold text-white truncate">${escapeHtml(item.nama)}</h3>
+                  <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold border shrink-0 ${badgeStyle}">
+                    ${escapeHtml(item.status)}
+                  </span>
+                </div>
+                <p class="text-[11px] font-mono text-amber-400 mt-0.5">${escapeHtml(item.nim)} • ${escapeHtml(item.section)} (${escapeHtml(item.instrumen)})</p>
+                <div class="flex items-center justify-between gap-2 text-[10px] text-slate-400 mt-1">
+                  <span>${escapeHtml(item.tanggal)} • ${escapeHtml(item.waktuSubmit)} WIB</span>
+                  <span class="font-mono">${item.jarak !== '-' ? `${escapeHtml(String(item.jarak))} m` : '-'} • ${item.synced ? '✓ Sheets' : '• Lokal'}</span>
+                </div>
+                ${ketHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     async function exportToExcel() {
@@ -1119,197 +1389,141 @@
       }
 
       if (appConfig.scriptUrl) {
-        showToast('Menarik data terbaru dari 4 tab Google Sheets...', 'info');
-        await syncFromGoogleSheets(true);
+        showToast('Menarik data terbaru dari Google Sheets...', 'info');
+        await syncFromGoogleSheets(false);
       }
 
       if (attendanceLogs.length === 0) {
-        showToast('Belum ada data riwayat untuk diekspor.', 'error');
+        showToast('Belum ada data untuk diekspor ke Excel.', 'error');
         return;
       }
 
-      const wb = XLSX.utils.book_new();
       const sections = ['Brass', 'Battery', 'Pit', 'Color Guard'];
+      const wb = XLSX.utils.book_new();
 
       sections.forEach((secName) => {
-        const secRows = attendanceLogs
-          .filter((item) => (item.section || '').toLowerCase() === secName.toLowerCase())
+        const secItems = attendanceLogs
+          .filter((item) => item.section === secName)
           .slice()
-          .reverse()
-          .map((item, idx) => ({
-            'No': idx + 1,
-            'Tanggal': item.tanggal || '-',
-            'Waktu Submit': item.waktuSubmit || '-',
-            'NIM': item.nim || '-',
-            'Nama Lengkap': item.nama || '-',
-            'Section': secName,
-            'Instrumen / Peran': item.instrumen || '-',
-            'Status Kehadiran': item.status || 'Hadir',
-            'Koordinat GPS': item.koordinat || '-',
-            'Jarak dari GOR (m)': item.jarak !== undefined ? item.jarak : '-',
-            'Link Foto Bukti': item.linkFoto || '-',
-            'Keterangan': item.keterangan || '-'
-          }));
+          .reverse();
 
-        const sheetData = secRows.length > 0
-          ? secRows
-          : [{
-              'No': '-',
-              'Tanggal': '-',
-              'Waktu Submit': '-',
-              'NIM': '-',
-              'Nama Lengkap': 'Belum ada data',
-              'Section': secName,
-              'Instrumen / Peran': '-',
-              'Status Kehadiran': '-',
-              'Koordinat GPS': '-',
-              'Jarak dari GOR (m)': '-',
-              'Link Foto Bukti': '-',
-              'Keterangan': '-'
-            }];
+        const rows = secItems.map((item, idx) => ({
+          'No': idx + 1,
+          'Tanggal': item.tanggal || '-',
+          'Waktu Submit': item.waktuSubmit || '-',
+          'NIM': item.nim || '-',
+          'Nama Lengkap': item.nama || '-',
+          'Section': item.section || secName,
+          'Instrumen / Peran': item.instrumen || '-',
+          'Status Kehadiran': item.status || '-',
+          'Koordinat GPS': item.koordinat || '-',
+          'Jarak dari GOR (m)': item.jarak !== undefined ? item.jarak : '-',
+          'Link Foto Bukti': item.linkFoto || '-',
+          'Keterangan': item.keterangan || '-'
+        }));
 
-        const ws = XLSX.utils.json_to_sheet(sheetData);
-        ws['!cols'] = [
-          { wch: 5 }, { wch: 13 }, { wch: 13 }, { wch: 15 }, { wch: 24 },
-          { wch: 14 }, { wch: 18 }, { wch: 16 }, { wch: 22 }, { wch: 16 },
-          { wch: 30 }, { wch: 24 }
-        ];
+        const ws = rows.length > 0
+          ? XLSX.utils.json_to_sheet(rows)
+          : XLSX.utils.aoa_to_sheet([[
+              'No', 'Tanggal', 'Waktu Submit', 'NIM', 'Nama Lengkap',
+              'Section', 'Instrumen / Peran', 'Status Kehadiran',
+              'Koordinat GPS', 'Jarak dari GOR (m)', 'Link Foto Bukti', 'Keterangan'
+            ]]);
+
         XLSX.utils.book_append_sheet(wb, ws, secName);
       });
 
-      const fileName = `Absensi_Barabas_${getTodayDateWIB()}.xlsx`;
-      XLSX.writeFile(wb, fileName);
-      showToast(`File ${fileName} berhasil diunduh!`, 'success');
+      const { tanggal } = getWibDateTimeParts();
+      XLSX.writeFile(wb, `Absensi_Barabas_4Tab_${tanggal}.xlsx`);
+      showToast('File Excel 4 Tab berhasil diunduh!', 'success');
     }
 
     // =========================================================================
-    // 7. RENDER RIWAYAT, FILTER & STATISTIK
+    // 7. MODAL PREVIEW FOTO BUKTI (ANTI KELUAR APLIKASI DI HP)
     // =========================================================================
-    function setSectionFilter(sec) {
-      activeSectionFilter = sec;
-      document.querySelectorAll('.sec-pill').forEach((btn) => {
-        if (btn.getAttribute('data-sec') === sec) {
-          btn.classList.add('bg-crimson-600', 'text-white', 'font-bold');
-          btn.classList.remove('bg-slate-800', 'text-slate-300', 'border', 'border-slate-700');
+    function extractGoogleDriveFileId(url) {
+      if (!url) return '';
+      const pathMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (pathMatch && pathMatch[1]) return pathMatch[1];
+      const queryMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (queryMatch && queryMatch[1]) return queryMatch[1];
+      return '';
+    }
+
+    function openPhotoModalFromEl(el) {
+      if (!el) return;
+      openPhotoModal(
+        el.getAttribute('data-photo-url') || '',
+        el.getAttribute('data-photo-title') || 'Foto Bukti Kehadiran',
+        el.getAttribute('data-photo-sub') || ''
+      );
+    }
+
+    function openPhotoModal(srcUrl, title = 'Foto Bukti Kehadiran', subtitle = '') {
+      const modal = document.getElementById('photoViewerModal');
+      const imgEl = document.getElementById('photoModalImg');
+      const iframeEl = document.getElementById('photoModalIframe');
+      const titleEl = document.getElementById('photoModalTitle');
+      const subEl = document.getElementById('photoModalSub');
+
+      if (!modal || !imgEl || !iframeEl || !srcUrl) return;
+
+      if (titleEl) titleEl.textContent = title;
+      if (subEl) subEl.textContent = subtitle || '-';
+
+      imgEl.classList.remove('hidden');
+      iframeEl.classList.add('hidden');
+      iframeEl.src = '';
+      imgEl.onerror = null;
+
+      if (srcUrl.startsWith('data:image')) {
+        imgEl.src = srcUrl;
+      } else {
+        const fileId = extractGoogleDriveFileId(srcUrl);
+        if (fileId) {
+          imgEl.src = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`;
+          imgEl.onerror = () => {
+            imgEl.onerror = () => {
+              imgEl.classList.add('hidden');
+              iframeEl.src = `https://drive.google.com/file/d/${fileId}/preview`;
+              iframeEl.classList.remove('hidden');
+            };
+            imgEl.src = `https://lh3.googleusercontent.com/d/${fileId}`;
+          };
         } else {
-          btn.classList.remove('bg-crimson-600', 'text-white', 'font-bold');
-          btn.classList.add('bg-slate-800', 'text-slate-300', 'border', 'border-slate-700');
+          imgEl.src = srcUrl;
         }
-      });
-      renderRiwayat();
-    }
-
-    function resetHistoryFilters() {
-      const dateSelect = document.getElementById('filterDateSelect');
-      if (dateSelect) dateSelect.value = 'ALL';
-      setSectionFilter('Semua');
-    }
-
-    function renderRiwayat() {
-      const listContainer = document.getElementById('riwayatList');
-      const dateSelect = document.getElementById('filterDateSelect');
-      const navBadge = document.getElementById('navRiwayatBadge');
-      if (!listContainer) return;
-
-      if (navBadge) navBadge.textContent = attendanceLogs.length;
-
-      if (dateSelect) {
-        const currentSelectedDate = dateSelect.value || 'ALL';
-        const uniqueDates = [...new Set(attendanceLogs.map((i) => i.tanggal).filter(Boolean))].sort().reverse();
-        dateSelect.innerHTML = `<option value="ALL">Semua Tanggal (${attendanceLogs.length})</option>` +
-          uniqueDates.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
-        dateSelect.value = uniqueDates.includes(currentSelectedDate) ? currentSelectedDate : 'ALL';
       }
 
-      const selectedDate = dateSelect ? dateSelect.value : 'ALL';
-
-      const filtered = attendanceLogs.filter((item) => {
-        const matchDate = selectedDate === 'ALL' || item.tanggal === selectedDate;
-        const matchSec = activeSectionFilter === 'Semua' ||
-          (item.section || '').toLowerCase() === activeSectionFilter.toLowerCase();
-        return matchDate && matchSec;
-      });
-
-      const total = filtered.length;
-      const hadir = filtered.filter((i) => i.status === 'Hadir').length;
-      const terlambat = filtered.filter((i) => i.status === 'Terlambat').length;
-      const izinSakit = filtered.filter((i) => i.status === 'Izin' || i.status === 'Sakit').length;
-
-      document.getElementById('statTotal').textContent = total;
-      document.getElementById('statHadir').textContent = hadir;
-      document.getElementById('statTerlambat').textContent = terlambat;
-      document.getElementById('statIzinSakit').textContent = izinSakit;
-
-      if (filtered.length === 0) {
-        listContainer.innerHTML = `
-          <div class="rounded-2xl bg-navy-900 border border-slate-800 p-8 text-center">
-            <p class="text-sm font-semibold text-slate-300">Belum ada data presensi</p>
-            <p class="text-xs text-slate-400 mt-1">Tekan "Sinkron Sheets" untuk memuat data dari Google Sheets.</p>
-          </div>
-        `;
-        return;
+      modal.classList.remove('hidden');
+      if (!isPhotoModalOpen) {
+        isPhotoModalOpen = true;
+        try {
+          history.pushState({ modal: 'photo' }, '');
+        } catch (e) {}
       }
+    }
 
-      const statusBadgeColors = {
-        'Hadir': 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-        'Terlambat': 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-        'Izin': 'bg-sky-500/15 text-sky-400 border-sky-500/30',
-        'Sakit': 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30'
-      };
+    function closePhotoModal(fromButton = false) {
+      const modal = document.getElementById('photoViewerModal');
+      const imgEl = document.getElementById('photoModalImg');
+      const iframeEl = document.getElementById('photoModalIframe');
 
-      listContainer.innerHTML = filtered.map((item) => {
-        const badgeStyle = statusBadgeColors[item.status] || statusBadgeColors['Hadir'];
-        const hasDriveLink = item.linkFoto && item.linkFoto.startsWith('http');
+      if (modal) modal.classList.add('hidden');
+      if (imgEl) {
+        imgEl.onerror = null;
+        imgEl.src = '';
+      }
+      if (iframeEl) iframeEl.src = '';
 
-        let thumbHtml = `
-          <div class="w-14 h-14 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-[10px] text-slate-400 font-semibold shrink-0 text-center px-1">
-            No Foto
-          </div>
-        `;
-        if (item.photoPreview) {
-          thumbHtml = `<img src="${item.photoPreview}" alt="Foto" class="w-14 h-14 rounded-xl object-cover border border-slate-700 shrink-0" />`;
-        } else if (hasDriveLink) {
-          thumbHtml = `
-            <a href="${escapeHtml(item.linkFoto)}" target="_blank" rel="noopener"
-              class="w-14 h-14 rounded-xl bg-sky-950/50 border border-sky-700/50 flex flex-col items-center justify-center text-[10px] text-sky-400 font-bold shrink-0 text-center px-1 hover:underline">
-              <span>Lihat</span>
-              <span>Foto</span>
-            </a>
-          `;
-        }
+      const wasOpen = isPhotoModalOpen;
+      isPhotoModalOpen = false;
 
-        const ketHtml = item.keterangan
-          ? `<div class="mt-2 rounded-lg bg-slate-800/60 px-2.5 py-1.5 text-[11px] text-slate-300 border border-slate-700/60">${escapeHtml(item.keterangan)}</div>`
-          : '';
-
-        return `
-          <div class="rounded-2xl bg-navy-900 border border-slate-800 p-3.5 shadow-sm">
-            <div class="flex items-start gap-3">
-              ${thumbHtml}
-              <div class="flex-1 min-w-0">
-                <div class="flex items-start justify-between gap-2">
-                  <h3 class="text-sm font-bold text-white truncate">${escapeHtml(item.nama)}</h3>
-                  <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold border shrink-0 ${badgeStyle}">
-                    ${escapeHtml(item.status)}
-                  </span>
-                </div>
-                <p class="text-xs text-slate-400 mt-0.5 truncate">
-                  ${escapeHtml(item.nim)} • <span class="text-amber-400 font-semibold">${escapeHtml(item.section)}</span> (${escapeHtml(item.instrumen)})
-                </p>
-                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-slate-400 mt-1.5">
-                  <span>📅 ${escapeHtml(item.tanggal)}</span>
-                  <span>⏰ ${escapeHtml(item.waktuSubmit)}</span>
-                  <span>📍 ${escapeHtml(item.jarak)} m</span>
-                  <span class="${item.synced ? 'text-emerald-400' : 'text-amber-400'} font-semibold">
-                    ${item.synced ? '✓ Sheets' : '• Lokal'}
-                  </span>
-                </div>
-              </div>
-            </div>
-            ${ketHtml}
-          </div>
-        `;
-      }).join('');
+      if (fromButton && wasOpen && history.state && history.state.modal === 'photo') {
+        try {
+          history.back();
+        } catch (e) {}
+      }
     }
 
     // =========================================================================
@@ -1475,7 +1689,9 @@
       clearCacheStep = 0;
       attendanceLogs = [];
       persistAttendanceLogs();
+      populateDateFilterOptions();
       renderRiwayat();
+      updateNavRiwayatBadge();
       btn.textContent = 'Bersihkan Cache Riwayat Lokal';
       btn.classList.remove('bg-crimson-600', 'text-white');
       showToast('Cache lokal perangkat berhasil dibersihkan.', 'success');

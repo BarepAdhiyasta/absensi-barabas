@@ -511,6 +511,10 @@
         </button>
       </div>
       <div class="p-3 bg-black/60 flex items-center justify-center min-h-[240px] max-h-[70vh] overflow-auto">
+        <div id="photoModalLoading" class="hidden flex flex-col items-center gap-2 py-8 text-slate-300">
+          <span class="w-6 h-6 border-2 border-amber-400 border-t-transparent rounded-full animate-spin"></span>
+          <span class="text-xs font-semibold">Memuat foto bukti...</span>
+        </div>
         <img id="photoModalImg" src="" alt="Bukti Presensi"
           class="max-w-full max-h-[65vh] rounded-xl object-contain mx-auto" />
         <iframe id="photoModalIframe" src="" class="hidden w-full h-[60vh] rounded-xl border-0 bg-white"></iframe>
@@ -1430,37 +1434,54 @@
               'Koordinat GPS', 'Jarak dari GOR (m)', 'Link Foto Bukti', 'Keterangan'
             ]]);
 
+        ws['!cols'] = [
+          { wch: 5 },  // No
+          { wch: 13 }, // Tanggal
+          { wch: 13 }, // Waktu Submit
+          { wch: 15 }, // NIM
+          { wch: 24 }, // Nama Lengkap
+          { wch: 14 }, // Section
+          { wch: 20 }, // Instrumen / Peran
+          { wch: 16 }, // Status Kehadiran
+          { wch: 22 }, // Koordinat GPS
+          { wch: 18 }, // Jarak dari GOR (m)
+          { wch: 36 }, // Link Foto Bukti
+          { wch: 28 }  // Keterangan
+        ];
+
         XLSX.utils.book_append_sheet(wb, ws, secName);
       });
 
       const { tanggal } = getWibDateTimeParts();
-      XLSX.writeFile(wb, `Absensi_Barabas_4Tab_${tanggal}.xlsx`);
-      showToast('File Excel 4 Tab berhasil diunduh!', 'success');
+      const fileName = `Absensi_Barabas_${tanggal}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+      showToast(`File Excel (${fileName}) berhasil diunduh!`, 'success');
     }
 
     // =========================================================================
-    // 7. MODAL PREVIEW FOTO BUKTI (ANTI KELUAR APLIKASI DI HP)
+    // 7. MODAL PREVIEW FOTO BUKTI DI DALAM APLIKASI
     // =========================================================================
     function extractGoogleDriveFileId(url) {
       if (!url) return '';
-      const pathMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
-      if (pathMatch && pathMatch[1]) return pathMatch[1];
-      const queryMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (queryMatch && queryMatch[1]) return queryMatch[1];
+      const str = String(url);
+      const matchPath = str.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (matchPath && matchPath[1]) return matchPath[1];
+      const matchIdParam = str.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (matchIdParam && matchIdParam[1]) return matchIdParam[1];
       return '';
     }
 
     function openPhotoModalFromEl(el) {
       if (!el) return;
-      openPhotoModal(
-        el.getAttribute('data-photo-url') || '',
-        el.getAttribute('data-photo-title') || 'Foto Bukti Kehadiran',
-        el.getAttribute('data-photo-sub') || ''
-      );
+      const url = el.getAttribute('data-photo-url') || '';
+      const title = el.getAttribute('data-photo-title') || 'Foto Bukti Kehadiran';
+      const sub = el.getAttribute('data-photo-sub') || '';
+      openPhotoModal(url, title, sub);
     }
 
-    function openPhotoModal(srcUrl, title = 'Foto Bukti Kehadiran', subtitle = '') {
+    async function openPhotoModal(srcUrl, title = 'Foto Bukti Kehadiran', subtitle = '') {
       const modal = document.getElementById('photoViewerModal');
+      const loadingEl = document.getElementById('photoModalLoading');
       const imgEl = document.getElementById('photoModalImg');
       const iframeEl = document.getElementById('photoModalIframe');
       const titleEl = document.getElementById('photoModalTitle');
@@ -1471,29 +1492,11 @@
       if (titleEl) titleEl.textContent = title;
       if (subEl) subEl.textContent = subtitle || '-';
 
-      imgEl.classList.remove('hidden');
+      if (loadingEl) loadingEl.classList.add('hidden');
+      imgEl.classList.add('hidden');
       iframeEl.classList.add('hidden');
       iframeEl.src = '';
       imgEl.onerror = null;
-
-      if (srcUrl.startsWith('data:image')) {
-        imgEl.src = srcUrl;
-      } else {
-        const fileId = extractGoogleDriveFileId(srcUrl);
-        if (fileId) {
-          imgEl.src = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`;
-          imgEl.onerror = () => {
-            imgEl.onerror = () => {
-              imgEl.classList.add('hidden');
-              iframeEl.src = `https://drive.google.com/file/d/${fileId}/preview`;
-              iframeEl.classList.remove('hidden');
-            };
-            imgEl.src = `https://lh3.googleusercontent.com/d/${fileId}`;
-          };
-        } else {
-          imgEl.src = srcUrl;
-        }
-      }
 
       modal.classList.remove('hidden');
       if (!isPhotoModalOpen) {
@@ -1502,14 +1505,61 @@
           history.pushState({ modal: 'photo' }, '');
         } catch (e) {}
       }
+
+      if (srcUrl.startsWith('data:image')) {
+        imgEl.src = srcUrl;
+        imgEl.classList.remove('hidden');
+        return;
+      }
+
+      const fileId = extractGoogleDriveFileId(srcUrl);
+      const loadDriveImageFallback = () => {
+        if (loadingEl) loadingEl.classList.add('hidden');
+        if (!fileId) {
+          imgEl.src = srcUrl;
+          imgEl.classList.remove('hidden');
+          return;
+        }
+        imgEl.src = `https://lh3.googleusercontent.com/d/${fileId}`;
+        imgEl.classList.remove('hidden');
+        imgEl.onerror = () => {
+          imgEl.onerror = () => {
+            imgEl.classList.add('hidden');
+            showToast('Foto tidak dapat dimuat. Pastikan Apps Script sudah di-deploy versi baru.', 'error');
+          };
+          imgEl.src = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`;
+        };
+      };
+
+      // Ambil foto langsung lewat Google Apps Script agar bebas dari Server Error 505 Google Drive
+      if (fileId && appConfig.scriptUrl) {
+        if (loadingEl) loadingEl.classList.remove('hidden');
+        try {
+          const separator = appConfig.scriptUrl.includes('?') ? '&' : '?';
+          const photoApiUrl = `${appConfig.scriptUrl}${separator}action=getPhoto&id=${encodeURIComponent(fileId)}`;
+          const res = await fetchJsonp(photoApiUrl, 15000);
+          if (res && res.status === 'success' && res.dataUrl) {
+            if (loadingEl) loadingEl.classList.add('hidden');
+            imgEl.src = res.dataUrl;
+            imgEl.classList.remove('hidden');
+            return;
+          }
+        } catch (err) {
+          console.warn('Fallback ke URL gambar langsung:', err);
+        }
+      }
+
+      loadDriveImageFallback();
     }
 
     function closePhotoModal(fromButton = false) {
       const modal = document.getElementById('photoViewerModal');
+      const loadingEl = document.getElementById('photoModalLoading');
       const imgEl = document.getElementById('photoModalImg');
       const iframeEl = document.getElementById('photoModalIframe');
 
       if (modal) modal.classList.add('hidden');
+      if (loadingEl) loadingEl.classList.add('hidden');
       if (imgEl) {
         imgEl.onerror = null;
         imgEl.src = '';
